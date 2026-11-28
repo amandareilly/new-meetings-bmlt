@@ -1,0 +1,8 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [],
+        "edit": "An aggregator writes no change records, so GetChanges answers []. Same as live/aggregator-changes.json when it was captured."
+    },
+    "response": []
+}

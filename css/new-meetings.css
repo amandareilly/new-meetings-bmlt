@@ -1,0 +1,33 @@
+.new-meetings-list {
+	list-style: none;
+	margin: 0 0 1em;
+	padding: 0;
+}
+
+.new-meetings-item {
+	margin: 0 0 0.75em;
+	padding: 0 0 0.75em;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.new-meetings-item:last-child {
+	border-bottom: 0;
+}
+
+.new-meetings-item > span {
+	display: block;
+}
+
+.new-meetings-name {
+	font-weight: 600;
+}
+
+.new-meetings-since {
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.new-meetings-notice,
+.new-meetings-more {
+	margin: 0 0 1em;
+}

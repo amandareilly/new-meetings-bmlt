@@ -1,0 +1,249 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/changes-window-1155.json"
+        ],
+        "edit": "Four live \"change\" records with the published flag removed (a snapshot omits it when it is null, Delta S5): A has no before.published and after.published \"1\"; B has before.published \"0\" and no after.published; C has neither; D has json_data [] (neither snapshot). None is a first-publish event.",
+        "records": {
+            "48003": "A: before has no published, after \"1\"",
+            "48002": "B: before \"0\", after has no published",
+            "47713": "C: neither has published",
+            "47705": "D: json_data is []"
+        }
+    },
+    "response": [
+        {
+            "date_int": "1794435210",
+            "date_string": "10:13 PM, 11/11/2026",
+            "change_type": "comdef_change_type_change",
+            "change_id": "48003",
+            "meeting_id": "21085",
+            "meeting_name": "NA in PJ's",
+            "user_id": "1",
+            "user_name": "redacted",
+            "service_body_id": "1165",
+            "service_body_name": "United East County Area",
+            "meeting_exists": "1",
+            "details": "The World Committee Code was added as \"G00394662\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "21085",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "7",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "time_zone": "America/Los_Angeles",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                },
+                "after": {
+                    "id_bigint": "21085",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "7",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "worldid_mixed": "G00394662",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                }
+            }
+        },
+        {
+            "date_int": "1794435210",
+            "date_string": "10:13 PM, 11/11/2026",
+            "change_type": "comdef_change_type_change",
+            "change_id": "48002",
+            "meeting_id": "21084",
+            "meeting_name": "NA in PJ's",
+            "user_id": "1",
+            "user_name": "redacted",
+            "service_body_id": "1165",
+            "service_body_name": "United East County Area",
+            "meeting_exists": "1",
+            "details": "The World Committee Code was added as \"G00394662\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "21084",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "4",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "0",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                },
+                "after": {
+                    "id_bigint": "21084",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "4",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "worldid_mixed": "G00394662",
+                    "time_zone": "America/Los_Angeles",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                }
+            }
+        },
+        {
+            "date_int": "1793588240",
+            "date_string": "2:57 AM, 11/2/2026",
+            "change_type": "comdef_change_type_change",
+            "change_id": "47713",
+            "meeting_id": "16230",
+            "meeting_name": "Circle of Life",
+            "user_id": "216",
+            "user_name": "redacted",
+            "service_body_id": "1165",
+            "service_body_name": "United East County Area",
+            "meeting_exists": "1",
+            "details": "time_zone was changed from \"\" to \"America/Los_Angeles\". Bus Lines was changed from \"Bus Lines#@-@#848, 874, 875.\" to \"848, 874, 875.\". Additional Location Information was added as \"Speaker 1st Sunday of the month\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "16230",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "1",
+                    "venue_type": "1",
+                    "start_time": "17:30:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-116.9713713",
+                    "latitude": "32.7861263",
+                    "worldid_mixed": "G00311085",
+                    "time_zone": "",
+                    "formats": [
+                        "O",
+                        "SD",
+                        "WC",
+                        "§"
+                    ],
+                    "bus_lines": "Bus Lines#@-@#848, 874, 875.",
+                    "location_municipality": "El Cajon",
+                    "location_nation": "USA",
+                    "location_postal_code_1": "92020",
+                    "location_province": "CA",
+                    "location_street": "772 South Johnson Avenue",
+                    "location_sub_province": "San Diego",
+                    "location_text": "Enter on Grant Ave",
+                    "meeting_name": "Circle of Life"
+                },
+                "after": {
+                    "id_bigint": "16230",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "1",
+                    "venue_type": "1",
+                    "start_time": "17:30:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-116.9713713",
+                    "latitude": "32.7861263",
+                    "worldid_mixed": "G00311085",
+                    "time_zone": "America/Los_Angeles",
+                    "formats": [
+                        "O",
+                        "SD",
+                        "WC",
+                        "§"
+                    ],
+                    "bus_lines": "848, 874, 875.",
+                    "location_info": "Speaker 1st Sunday of the month",
+                    "location_municipality": "El Cajon",
+                    "location_nation": "USA",
+                    "location_postal_code_1": "92020",
+                    "location_province": "CA",
+                    "location_street": "772 South Johnson Avenue",
+                    "location_sub_province": "San Diego",
+                    "location_text": "Enter on Grant Ave",
+                    "meeting_name": "Circle of Life"
+                }
+            }
+        },
+        {
+            "date_int": "1793576088",
+            "date_string": "11:34 PM, 11/1/2026",
+            "change_type": "comdef_change_type_change",
+            "change_id": "47705",
+            "meeting_id": "21320",
+            "meeting_name": "\"Thrivin\" to Survive",
+            "user_id": "224",
+            "user_name": "redacted",
+            "service_body_id": "1163",
+            "service_body_name": "South East Barrio Area",
+            "meeting_exists": "1",
+            "details": "Additional Location Information was changed from \"Study from \"The NA Survival Kit\" Recommend bring book. Closed every 3rd Wed of the month.\" to \"Study from \"The NA Survival Kit\" Recommend bring book.\".",
+            "json_data": []
+        }
+    ]
+}

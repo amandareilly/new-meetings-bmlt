@@ -1,0 +1,130 @@
+[
+  {
+    "date_int": "1788053866",
+    "date_string": "1:37 AM, 8/30/2026",
+    "change_type": "comdef_change_type_change",
+    "change_id": "46931",
+    "meeting_id": "19116",
+    "meeting_name": "Nuevo Amanecer",
+    "user_id": "216",
+    "user_name": "redacted",
+    "service_body_id": "1158",
+    "service_body_name": "Habla Hispana Area",
+    "meeting_exists": "1",
+    "details": "The meeting was unpublished.",
+    "json_data": {
+      "before": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1158",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "x",
+        "time_zone": "America/Los_Angeles",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "location_municipality": "San Diego",
+        "location_postal_code_1": "92115",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_sub_province": "San Diego",
+        "meeting_name": "Nuevo Amanecer"
+      },
+      "after": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1158",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "x",
+        "time_zone": "America/Los_Angeles",
+        "published": "0",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "location_municipality": "San Diego",
+        "location_postal_code_1": "92115",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_sub_province": "San Diego",
+        "meeting_name": "Nuevo Amanecer"
+      }
+    }
+  },
+  {
+    "date_int": "1788053556",
+    "date_string": "1:32 AM, 8/30/2026",
+    "change_type": "comdef_change_type_change",
+    "change_id": "46930",
+    "meeting_id": "19116",
+    "meeting_name": "Nuevo Amanecer",
+    "user_id": "216",
+    "user_name": "redacted",
+    "service_body_id": "1158",
+    "service_body_name": "Habla Hispana Area",
+    "meeting_exists": "1",
+    "details": "The meeting changed its Service Body from South East Barrio Area to Habla Hispana Area. time_zone was changed from \"\" to \"America/Los_Angeles\".",
+    "json_data": {
+      "before": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "x",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "location_municipality": "San Diego",
+        "location_postal_code_1": "92115",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_sub_province": "San Diego",
+        "meeting_name": "Nuevo Amanecer"
+      },
+      "after": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1158",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "x",
+        "time_zone": "America/Los_Angeles",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "location_municipality": "San Diego",
+        "location_postal_code_1": "92115",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_sub_province": "San Diego",
+        "meeting_name": "Nuevo Amanecer"
+      }
+    }
+  }
+]

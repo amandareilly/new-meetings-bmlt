@@ -1,0 +1,10 @@
+vendor/
+build/
+dist/
+docs/
+logs/
+.git/
+.idea/
+*.zip
+.sandbox/
+tests/plugins/

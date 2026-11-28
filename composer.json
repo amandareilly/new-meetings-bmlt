@@ -1,0 +1,22 @@
+{
+  "name": "bmlt/new-meetings-bmlt",
+  "description": "A WordPress plugin for BMLT that lists meetings first published in the last N days.",
+  "type": "project",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "talknerdy2mee"
+    }
+  ],
+  "require-dev": {
+    "squizlabs/php_codesniffer": "3.*",
+    "phpunit/phpunit": "^9.6",
+    "wp-phpunit/wp-phpunit": "^6.8",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "config": {
+    "platform": {
+      "php": "8.0.30"
+    }
+  }
+}

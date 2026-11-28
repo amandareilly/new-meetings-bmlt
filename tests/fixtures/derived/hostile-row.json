@@ -1,0 +1,58 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/search-candidates.json"
+        ],
+        "edit": "One live search row (meeting 21430) re-ID'd to synthetic meeting 21498, with HTML and script payloads in meeting_name, location_text, location_municipality, comments and a javascript: virtual_meeting_link, for the escaping tests.",
+        "meeting_id": 21498
+    },
+    "response": [
+        {
+            "id_bigint": "21498",
+            "worldid_mixed": "",
+            "shared_group_id_bigint": "",
+            "service_body_bigint": "1162",
+            "service_body_name": "North County Inland Area",
+            "weekday_tinyint": "3",
+            "venue_type": "2",
+            "start_time": "18:00:00",
+            "duration_time": "01:00:00",
+            "time_zone": "America/Los_Angeles",
+            "formats": "D",
+            "lang_enum": "en",
+            "longitude": "-117.0291593",
+            "latitude": "32.9559128",
+            "distance_in_km": "",
+            "distance_in_miles": "",
+            "email_contact": "",
+            "published": "1",
+            "root_server_uri": "https://bmlt.wszf.org/main_server",
+            "format_shared_id_list": "8",
+            "meeting_name": "<script>alert(1)</script>Evil \"Meeting\" & <b>Sons</b>",
+            "location_text": "<img src=x onerror=alert(2)>",
+            "location_info": "upstairs",
+            "location_street": "13939 Poway Rd. Suite 11",
+            "location_city_subsection": "",
+            "location_neighborhood": "",
+            "location_municipality": "</style><svg onload=alert(3)>",
+            "location_sub_province": "San Diego",
+            "location_province": "CA",
+            "location_postal_code_1": "92064",
+            "location_nation": "us",
+            "comments": "<a href=\"javascript:alert(4)\">click</a> {{meeting_name}}",
+            "train_lines": "",
+            "bus_lines": "",
+            "contact_phone_2": "",
+            "contact_email_2": "",
+            "contact_name_2": "",
+            "contact_phone_1": "",
+            "contact_email_1": "",
+            "contact_name_1": "",
+            "phone_meeting_number": "",
+            "virtual_meeting_link": "javascript:alert(5)",
+            "virtual_meeting_additional_info": "",
+            "admin_notes": ""
+        }
+    ]
+}

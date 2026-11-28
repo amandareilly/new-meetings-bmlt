@@ -1,0 +1,43 @@
+[
+  {
+    "date_int": "1794269545",
+    "date_string": "12:12 AM, 11/10/2026",
+    "change_type": "comdef_change_type_new",
+    "change_id": "47948",
+    "meeting_id": "21480",
+    "meeting_name": "Hang in There",
+    "user_id": "218",
+    "user_name": "redacted",
+    "service_body_id": "1157",
+    "service_body_name": "Central Area",
+    "meeting_exists": "1",
+    "details": "The meeting was created.",
+    "json_data": {
+      "after": {
+        "id_bigint": "21480",
+        "service_body_bigint": "1157",
+        "weekday_tinyint": "4",
+        "venue_type": "1",
+        "start_time": "09:00:00",
+        "lang_enum": "en",
+        "duration_time": "01:00:00",
+        "longitude": "-117.1304966",
+        "latitude": "32.7263527",
+        "time_zone": "America/Los_Angeles",
+        "published": "1",
+        "formats": [
+          "D",
+          "O"
+        ],
+        "location_info": "Club",
+        "location_municipality": "Golden Hill",
+        "location_nation": "us",
+        "location_postal_code_1": "92102",
+        "location_province": "CA",
+        "location_street": "1944 30th St",
+        "location_sub_province": "San Diego",
+        "meeting_name": "Hang in There"
+      }
+    }
+  }
+]

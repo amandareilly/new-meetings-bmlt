@@ -1,0 +1,82 @@
+[
+  {
+    "date_int": "1792967693",
+    "date_string": "10:34 PM, 10/25/2026",
+    "change_type": "comdef_change_type_delete",
+    "change_id": "47642",
+    "meeting_id": "21431",
+    "meeting_name": "",
+    "user_id": "222",
+    "user_name": "redacted",
+    "service_body_id": "1162",
+    "service_body_name": "North County Inland Area",
+    "meeting_exists": "0",
+    "details": "The meeting was deleted.",
+    "json_data": {
+      "before": {
+        "id_bigint": "21431",
+        "service_body_bigint": "1162",
+        "weekday_tinyint": "3",
+        "venue_type": "1",
+        "start_time": "18:00:00",
+        "lang_enum": "en",
+        "duration_time": "01:00:00",
+        "longitude": "-117.0291593",
+        "latitude": "32.9559128",
+        "time_zone": "America/Los_Angeles",
+        "published": "1",
+        "formats": [
+          "D"
+        ],
+        "location_info": "upstairs",
+        "location_municipality": "Poway",
+        "location_nation": "us",
+        "location_postal_code_1": "92064",
+        "location_province": "CA",
+        "location_street": "13939 Poway Rd. Suite 11",
+        "location_sub_province": "San Diego",
+        "meeting_name": "The Chatterbox"
+      }
+    }
+  },
+  {
+    "date_int": "1792879663",
+    "date_string": "10:07 PM, 10/24/2026",
+    "change_type": "comdef_change_type_new",
+    "change_id": "47627",
+    "meeting_id": "21431",
+    "meeting_name": "",
+    "user_id": "222",
+    "user_name": "redacted",
+    "service_body_id": "1162",
+    "service_body_name": "North County Inland Area",
+    "meeting_exists": "1",
+    "details": "The meeting was created.",
+    "json_data": {
+      "after": {
+        "id_bigint": "21431",
+        "service_body_bigint": "1162",
+        "weekday_tinyint": "3",
+        "venue_type": "1",
+        "start_time": "18:00:00",
+        "lang_enum": "en",
+        "duration_time": "01:00:00",
+        "longitude": "-117.0291593",
+        "latitude": "32.9559128",
+        "time_zone": "America/Los_Angeles",
+        "published": "1",
+        "formats": [
+          "D"
+        ],
+        "location_info": "upstairs",
+        "location_municipality": "Poway",
+        "location_nation": "us",
+        "location_postal_code_1": "92064",
+        "location_province": "CA",
+        "location_street": "13939 Poway Rd. Suite 11",
+        "location_sub_province": "San Diego",
+        "meeting_name": "The Chatterbox"
+      }
+    }
+  }
+]

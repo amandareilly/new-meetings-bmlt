@@ -1,0 +1,161 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/changes-window-1155.json"
+        ],
+        "edit": "Two live \"change\" records turned into comdef_change_type_rollback (legacy servers only; wszf has none): A is a rollback from unpublished to published (a first-publish event, treated like a change), B a rollback that leaves the meeting published (not an event).",
+        "records": {
+            "48003": "A: rollback 0 to 1",
+            "48002": "B: rollback 1 to 1"
+        }
+    },
+    "response": [
+        {
+            "date_int": "1794435210",
+            "date_string": "10:13 PM, 11/11/2026",
+            "change_type": "comdef_change_type_rollback",
+            "change_id": "48003",
+            "meeting_id": "21085",
+            "meeting_name": "NA in PJ's",
+            "user_id": "1",
+            "user_name": "redacted",
+            "service_body_id": "1165",
+            "service_body_name": "United East County Area",
+            "meeting_exists": "1",
+            "details": "The World Committee Code was added as \"G00394662\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "21085",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "7",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "0",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                },
+                "after": {
+                    "id_bigint": "21085",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "7",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "worldid_mixed": "G00394662",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                }
+            }
+        },
+        {
+            "date_int": "1794435210",
+            "date_string": "10:13 PM, 11/11/2026",
+            "change_type": "comdef_change_type_rollback",
+            "change_id": "48002",
+            "meeting_id": "21084",
+            "meeting_name": "NA in PJ's",
+            "user_id": "1",
+            "user_name": "redacted",
+            "service_body_id": "1165",
+            "service_body_name": "United East County Area",
+            "meeting_exists": "1",
+            "details": "The World Committee Code was added as \"G00394662\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "21084",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "4",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                },
+                "after": {
+                    "id_bigint": "21084",
+                    "service_body_bigint": "1165",
+                    "weekday_tinyint": "4",
+                    "venue_type": "2",
+                    "start_time": "19:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.121617603",
+                    "latitude": "32.7630127809",
+                    "worldid_mixed": "G00394662",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "B",
+                        "CW",
+                        "D",
+                        "G",
+                        "JT",
+                        "L",
+                        "LGBT",
+                        "O",
+                        "VM",
+                        "YP"
+                    ],
+                    "meeting_name": "NA in PJ's",
+                    "virtual_meeting_additional_info": "PW: pajamas",
+                    "virtual_meeting_link": "https://zoom.us/j/4821248311"
+                }
+            }
+        }
+    ]
+}

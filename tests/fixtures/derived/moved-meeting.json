@@ -1,0 +1,121 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/history/moved-19116-in-1158.json",
+            "live/history/21430.json"
+        ],
+        "edit": "Region window records for synthetic meeting 21495: created published in area 1163 on window day 1 (filed under 1163), then moved to area 1158 on day 2 by a clone of live meeting 19116's move record (change 46930, filed under 1158, published 1 to 1). An area 1158 query sees only the move; the region query sees the publish. search-synthetic.json has its current row, in body 1158.",
+        "meeting_id": 21495,
+        "publish_change_id": 49070,
+        "publish_date_int": 1792184130,
+        "from_body": 1163,
+        "to_body": 1158
+    },
+    "response": [
+        {
+            "date_int": "1792270530",
+            "date_string": "8:55 PM, 10/17/2026",
+            "change_type": "comdef_change_type_change",
+            "change_id": "49071",
+            "meeting_id": "21495",
+            "meeting_name": "Nuevo Amanecer",
+            "user_id": "216",
+            "user_name": "redacted",
+            "service_body_id": "1158",
+            "service_body_name": "Habla Hispana Area",
+            "meeting_exists": "1",
+            "details": "The meeting changed its Service Body from South East Barrio Area to Habla Hispana Area. time_zone was changed from \"\" to \"America/Los_Angeles\".",
+            "json_data": {
+                "before": {
+                    "id_bigint": "21495",
+                    "service_body_bigint": "1163",
+                    "weekday_tinyint": "7",
+                    "venue_type": "1",
+                    "start_time": "19:30:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:30:00",
+                    "longitude": "-117.0914774",
+                    "latitude": "32.7564814",
+                    "worldid_mixed": "x",
+                    "time_zone": "",
+                    "published": "1",
+                    "formats": [
+                        "ES",
+                        "JT",
+                        "O"
+                    ],
+                    "location_municipality": "San Diego",
+                    "location_postal_code_1": "92115",
+                    "location_street": "4776 El Cajon Blvd,   Ste #204",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "Nuevo Amanecer"
+                },
+                "after": {
+                    "id_bigint": "21495",
+                    "service_body_bigint": "1158",
+                    "weekday_tinyint": "7",
+                    "venue_type": "1",
+                    "start_time": "19:30:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:30:00",
+                    "longitude": "-117.0914774",
+                    "latitude": "32.7564814",
+                    "worldid_mixed": "x",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "ES",
+                        "JT",
+                        "O"
+                    ],
+                    "location_municipality": "San Diego",
+                    "location_postal_code_1": "92115",
+                    "location_street": "4776 El Cajon Blvd,   Ste #204",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "Nuevo Amanecer"
+                }
+            }
+        },
+        {
+            "date_int": "1792184130",
+            "date_string": "8:55 PM, 10/16/2026",
+            "change_type": "comdef_change_type_new",
+            "change_id": "49070",
+            "meeting_id": "21495",
+            "meeting_name": "The Chatterbox",
+            "user_id": "222",
+            "user_name": "redacted",
+            "service_body_id": "1163",
+            "service_body_name": "South East Barrio Area",
+            "meeting_exists": "1",
+            "details": "The meeting was created.",
+            "json_data": {
+                "after": {
+                    "id_bigint": "21495",
+                    "service_body_bigint": "1163",
+                    "weekday_tinyint": "3",
+                    "venue_type": "1",
+                    "start_time": "18:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.0291593",
+                    "latitude": "32.9559128",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "D"
+                    ],
+                    "location_info": "upstairs",
+                    "location_municipality": "Poway",
+                    "location_nation": "us",
+                    "location_postal_code_1": "92064",
+                    "location_province": "CA",
+                    "location_street": "13939 Poway Rd. Suite 11",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "The Chatterbox"
+                }
+            }
+        }
+    ]
+}

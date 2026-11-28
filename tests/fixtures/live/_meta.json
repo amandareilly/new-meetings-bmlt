@@ -1,0 +1,12 @@
+{
+  "captured_at": 1794689730,
+  "window_start": 1792097730,
+  "day_d": "2026-10-15",
+  "start_date": "2026-10-14",
+  "root": "https://bmlt.wszf.org/main_server",
+  "region": 1155,
+  "area": 1163,
+  "days": 30,
+  "changes_per_meeting": "5",
+  "aggregator_root": "https://aggregator.bmltenabled.org/main_server"
+}

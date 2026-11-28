@@ -1,0 +1,39 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/server-info.json"
+        ],
+        "edit": "changesPerMeeting set to \"0\" (unlimited), so no history is ever truncated; google_api_key set to null."
+    },
+    "response": [
+        {
+            "version": "4.2.9",
+            "versionInt": "4002009",
+            "langs": "da,de,el,en,es,fa,fi,fr,it,pl,pt,ru,sv",
+            "nativeLang": "en",
+            "centerLongitude": "-118.563659",
+            "centerLatitude": "34.235918",
+            "centerZoom": "6",
+            "defaultDuration": "1:30:00",
+            "regionBias": "us",
+            "charSet": "UTF-8",
+            "distanceUnits": "mi",
+            "semanticAdmin": "1",
+            "changesPerMeeting": "0",
+            "meeting_states_and_provinces": "AK,AZ,CA,CO,ID,NM,NV,OR,TX,UT,WA",
+            "meeting_counties_and_sub_provinces": "",
+            "available_keys": "id_bigint,worldid_mixed,service_body_bigint,weekday_tinyint,venue_type,start_time,duration_time,time_zone,formats,lang_enum,longitude,latitude,meeting_name,location_text,location_info,location_street,location_city_subsection,location_neighborhood,location_municipality,location_sub_province,location_province,location_postal_code_1,location_nation,comments,train_lines,bus_lines,phone_meeting_number,virtual_meeting_link,virtual_meeting_additional_info,root_server_uri,format_shared_id_list",
+            "google_api_key": null,
+            "dbVersion": "2026_10_05_000000_add_meeting_update_url_to_service_bodies",
+            "dbPrefix": "wszf6",
+            "phpVersion": "8.3.6",
+            "auto_geocoding_enabled": true,
+            "county_auto_geocoding_enabled": true,
+            "zip_auto_geocoding_enabled": true,
+            "commit": "602f6b5b64b765efb6f86e5f4138131c0e974291",
+            "default_closed_status": true,
+            "aggregator_mode_enabled": false
+        }
+    ]
+}

@@ -1,0 +1,181 @@
+{
+    "_derived": {
+        "built_by": "bin/build-fixtures.php",
+        "source": [
+            "live/changes-window-1155.json",
+            "live/_meta.json"
+        ],
+        "edit": "Four live creation records (meetings 21429, 21430, 21431, 21479) with date_int moved to the seconds around the window start. Only the records at window_start and window_start + 1 are inside the exact window; the other two are on the padding day D-1 (GetChanges start_date = D-1 returns the whole day) or just before the start.",
+        "window_start": 1792097730,
+        "day_d": "2026-10-15",
+        "date_int_of_meeting": {
+            "21429": "window_start - 1",
+            "21430": "window_start",
+            "21431": "window_start + 1",
+            "21479": "D-1 23:59:59 UTC (the last second of the padding day)"
+        },
+        "inside_exact_window": [
+            21430,
+            21431
+        ]
+    },
+    "response": [
+        {
+            "date_int": "1792097731",
+            "date_string": "8:55 PM, 10/15/2026",
+            "change_type": "comdef_change_type_new",
+            "change_id": "47627",
+            "meeting_id": "21431",
+            "meeting_name": "",
+            "user_id": "222",
+            "user_name": "redacted",
+            "service_body_id": "1162",
+            "service_body_name": "North County Inland Area",
+            "meeting_exists": "1",
+            "details": "The meeting was created.",
+            "json_data": {
+                "after": {
+                    "id_bigint": "21431",
+                    "service_body_bigint": "1162",
+                    "weekday_tinyint": "3",
+                    "venue_type": "1",
+                    "start_time": "18:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.0291593",
+                    "latitude": "32.9559128",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "D"
+                    ],
+                    "location_info": "upstairs",
+                    "location_municipality": "Poway",
+                    "location_nation": "us",
+                    "location_postal_code_1": "92064",
+                    "location_province": "CA",
+                    "location_street": "13939 Poway Rd. Suite 11",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "The Chatterbox"
+                }
+            }
+        },
+        {
+            "date_int": "1792097730",
+            "date_string": "8:55 PM, 10/15/2026",
+            "change_type": "comdef_change_type_new",
+            "change_id": "47626",
+            "meeting_id": "21430",
+            "meeting_name": "The Chatterbox",
+            "user_id": "222",
+            "user_name": "redacted",
+            "service_body_id": "1162",
+            "service_body_name": "North County Inland Area",
+            "meeting_exists": "1",
+            "details": "The meeting was created.",
+            "json_data": {
+                "after": {
+                    "id_bigint": "21430",
+                    "service_body_bigint": "1162",
+                    "weekday_tinyint": "3",
+                    "venue_type": "1",
+                    "start_time": "18:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.0291593",
+                    "latitude": "32.9559128",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "D"
+                    ],
+                    "location_info": "upstairs",
+                    "location_municipality": "Poway",
+                    "location_nation": "us",
+                    "location_postal_code_1": "92064",
+                    "location_province": "CA",
+                    "location_street": "13939 Poway Rd. Suite 11",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "The Chatterbox"
+                }
+            }
+        },
+        {
+            "date_int": "1792097729",
+            "date_string": "8:55 PM, 10/15/2026",
+            "change_type": "comdef_change_type_new",
+            "change_id": "47625",
+            "meeting_id": "21429",
+            "meeting_name": "",
+            "user_id": "222",
+            "user_name": "redacted",
+            "service_body_id": "1162",
+            "service_body_name": "North County Inland Area",
+            "meeting_exists": "1",
+            "details": "The meeting was created.",
+            "json_data": {
+                "after": {
+                    "id_bigint": "21429",
+                    "service_body_bigint": "1162",
+                    "weekday_tinyint": "3",
+                    "venue_type": "1",
+                    "start_time": "18:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.0291593",
+                    "latitude": "32.9559128",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "location_info": "upstairs",
+                    "location_municipality": "Poway",
+                    "location_nation": "us",
+                    "location_postal_code_1": "92064",
+                    "location_province": "CA",
+                    "location_street": "13939 Poway Rd. Suite 11",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "The Chatterbox"
+                }
+            }
+        },
+        {
+            "date_int": "1792022399",
+            "date_string": "11:59 PM, 10/14/2026",
+            "change_type": "comdef_change_type_new",
+            "change_id": "47947",
+            "meeting_id": "21479",
+            "meeting_name": "Hang in There",
+            "user_id": "218",
+            "user_name": "redacted",
+            "service_body_id": "1157",
+            "service_body_name": "Central Area",
+            "meeting_exists": "1",
+            "details": "The meeting was created.",
+            "json_data": {
+                "after": {
+                    "id_bigint": "21479",
+                    "service_body_bigint": "1157",
+                    "weekday_tinyint": "4",
+                    "venue_type": "1",
+                    "start_time": "09:00:00",
+                    "lang_enum": "en",
+                    "duration_time": "01:00:00",
+                    "longitude": "-117.1304966",
+                    "latitude": "32.7263527",
+                    "time_zone": "America/Los_Angeles",
+                    "published": "1",
+                    "formats": [
+                        "D",
+                        "O"
+                    ],
+                    "location_municipality": "Golden Hill",
+                    "location_nation": "us",
+                    "location_postal_code_1": "92102",
+                    "location_province": "CA",
+                    "location_street": "1944 30th St.",
+                    "location_sub_province": "San Diego",
+                    "meeting_name": "Hang in There"
+                }
+            }
+        }
+    ]
+}

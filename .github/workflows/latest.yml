@@ -1,0 +1,224 @@
+name: 'latest'
+
+on:
+  push:
+    branches: [ 'main' ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-22.04
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+
+      - name: Validate composer.json 🎼
+        run: composer validate
+
+      - name: PHPCS and core purity checker 🧹
+        id: php-codesniffer
+        run: make lint
+
+      - uses: act10ns/slack@v2
+        with:
+          status: ${{ job.status }}
+          steps: ${{ toJson(steps) }}
+          channel: '#new-meetings-bmlt'
+        if: failure() && env.SLACK_WEBHOOK_URL != ''
+
+  test:
+    runs-on: ubuntu-22.04
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    strategy:
+      matrix:
+        php-version: ["8.3", "8.4", "8.5"]
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mysqli, intl
+          tools: composer
+
+      - name: Install dependencies 📦
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run unit suite (no WordPress) 🧪
+        run: vendor/bin/phpunit -c phpunit-unit.xml --colors=always
+
+      - name: Install WordPress test suite 🔧
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+
+      - name: Run PHPUnit (default groups) 🧪
+        run: vendor/bin/phpunit --colors=always --exclude-group crouton,ms-required
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Install crouton for the crouton group 🔌
+        run: bash bin/install-test-plugins.sh
+
+      - name: Run PHPUnit (crouton group) 🧪
+        run: vendor/bin/phpunit --colors=always --group crouton
+        env:
+          NM_WITH_CROUTON: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Run PHPUnit (multisite group) 🧪
+        run: vendor/bin/phpunit --colors=always --group ms-required
+        env:
+          WP_TESTS_MULTISITE: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+  min:
+    name: test (PHP 8.0, WP 6.5)
+    runs-on: ubuntu-22.04
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.0"
+          extensions: mysqli, intl
+          tools: composer
+
+      - name: Install dependencies 📦
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run unit suite (no WordPress) 🧪
+        run: vendor/bin/phpunit -c phpunit-unit.xml --colors=always
+
+      - name: Pin the WordPress test library to 6.5 📌
+        run: composer require --dev wp-phpunit/wp-phpunit:"6.5.*" -W --no-progress
+
+      - name: Install WordPress 6.5 test suite 🔧
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 6.5
+
+      - name: Run PHPUnit (default groups) 🧪
+        run: vendor/bin/phpunit --colors=always --exclude-group crouton,ms-required
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Install crouton for the crouton group 🔌
+        run: bash bin/install-test-plugins.sh
+
+      - name: Run PHPUnit (crouton group) 🧪
+        run: vendor/bin/phpunit --colors=always --group crouton
+        env:
+          NM_WITH_CROUTON: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Run PHPUnit (multisite group) 🧪
+        run: vendor/bin/phpunit --colors=always --group ms-required
+        env:
+          WP_TESTS_MULTISITE: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+  # Deploy is off until the repository variable DEPLOY_ENABLED is set to 'true'
+  # (Settings > Secrets and variables > Actions > Variables), so a repo without secrets stays green.
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-22.04
+    permissions:
+      id-token: write
+      contents: write
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      S3_BUCKET: archives.bmlt.app
+      S3_KEY: new-meetings-bmlt
+      BUILD_DIR: build
+      DIST_DIR_S3: dist/s3
+      PLUGIN: "new-meetings-bmlt"
+    needs: [ lint, test, min ]
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+        id: code-checkout
+
+      - name: Prepare to deploy 🔧
+        run: |
+          export FILENAME=${PLUGIN}-build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA}
+          export ZIP_FILENAME=$FILENAME.zip
+          echo "ZIP_FILENAME=${ZIP_FILENAME}" >> $GITHUB_ENV
+          make build
+          mkdir -p ${DIST_DIR_S3} && cp ${BUILD_DIR}/${ZIP_FILENAME} ${DIST_DIR_S3}/${ZIP_FILENAME}
+
+      - name: configure aws credentials 🪪
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions/gh-ci-s3-artifact
+          role-session-name: gh-actions-${{ env.PLUGIN }}
+          aws-region: us-east-1
+
+      - name: copy artifact to s3 🪣
+        run: |
+          aws s3 cp $DIST_DIR_S3/$ZIP_FILENAME s3://$S3_BUCKET/$S3_KEY/$ZIP_FILENAME
+
+      - name: Publish Release to Latest WP 🎉
+        id: publish_latest
+        uses: bmlt-enabled/wordpress-releases-github-action@v2
+        with:
+          file: ${{ env.DIST_DIR_S3 }}/${{ env.ZIP_FILENAME }}
+          s3_key: ${{ env.S3_KEY }}
+          aws_account_id: ${{ secrets.AWS_ACCOUNT_ID }}
+
+      - uses: act10ns/slack@v2
+        with:
+          status: ${{ job.status }}
+          steps: ${{ toJson(steps) }}
+          channel: '#new-meetings-bmlt'
+        if: failure() && env.SLACK_WEBHOOK_URL != ''

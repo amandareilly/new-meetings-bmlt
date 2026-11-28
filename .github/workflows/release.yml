@@ -1,0 +1,228 @@
+name: 'release'
+
+on:
+  push:
+    tags: [ '*' ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-22.04
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+
+      - name: Validate composer.json 🎼
+        run: composer validate
+
+      - name: PHPCS and core purity checker 🧹
+        id: php-codesniffer
+        run: make lint
+
+      - uses: act10ns/slack@v2
+        with:
+          status: ${{ job.status }}
+          steps: ${{ toJson(steps) }}
+          channel: '#new-meetings-bmlt'
+        if: failure() && env.SLACK_WEBHOOK_URL != ''
+
+  test:
+    runs-on: ubuntu-22.04
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    strategy:
+      matrix:
+        php-version: ["8.3", "8.4", "8.5"]
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mysqli, intl
+          tools: composer
+
+      - name: Install dependencies 📦
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run unit suite (no WordPress) 🧪
+        run: vendor/bin/phpunit -c phpunit-unit.xml --colors=always
+
+      - name: Install WordPress test suite 🔧
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+
+      - name: Run PHPUnit (default groups) 🧪
+        run: vendor/bin/phpunit --colors=always --exclude-group crouton,ms-required
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Install crouton for the crouton group 🔌
+        run: bash bin/install-test-plugins.sh
+
+      - name: Run PHPUnit (crouton group) 🧪
+        run: vendor/bin/phpunit --colors=always --group crouton
+        env:
+          NM_WITH_CROUTON: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Run PHPUnit (multisite group) 🧪
+        run: vendor/bin/phpunit --colors=always --group ms-required
+        env:
+          WP_TESTS_MULTISITE: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+  min:
+    name: test (PHP 8.0, WP 6.5)
+    runs-on: ubuntu-22.04
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Setup PHP 🐫
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.0"
+          extensions: mysqli, intl
+          tools: composer
+
+      - name: Install dependencies 📦
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run unit suite (no WordPress) 🧪
+        run: vendor/bin/phpunit -c phpunit-unit.xml --colors=always
+
+      - name: Pin the WordPress test library to 6.5 📌
+        run: composer require --dev wp-phpunit/wp-phpunit:"6.5.*" -W --no-progress
+
+      - name: Install WordPress 6.5 test suite 🔧
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 6.5
+
+      - name: Run PHPUnit (default groups) 🧪
+        run: vendor/bin/phpunit --colors=always --exclude-group crouton,ms-required
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Install crouton for the crouton group 🔌
+        run: bash bin/install-test-plugins.sh
+
+      - name: Run PHPUnit (crouton group) 🧪
+        run: vendor/bin/phpunit --colors=always --group crouton
+        env:
+          NM_WITH_CROUTON: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+      - name: Run PHPUnit (multisite group) 🧪
+        run: vendor/bin/phpunit --colors=always --group ms-required
+        env:
+          WP_TESTS_MULTISITE: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root
+          DB_NAME: wordpress_test
+
+  # The package is always built. The GitHub release and wordpress.org steps run only when the
+  # repository variable DEPLOY_ENABLED is 'true', so a repo without secrets stays green.
+  package:
+    runs-on: ubuntu-22.04
+    env:
+      BUILD_DIR: "build"
+      DIST_DIR_GITHUB: "dist/github"
+      GITHUB_RELEASE_FILENAME: "new-meetings-bmlt.zip"
+      PLUGIN: "new-meetings-bmlt"
+      MAINFILE: "new-meetings-bmlt.php"
+      DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+    needs: [ lint, test, min ]
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code 🛒
+        uses: actions/checkout@v7
+
+      - name: Build package 🔧
+        id: build-package
+        run: |
+          export ZIP_FILENAME=${PLUGIN}-${GITHUB_REF##*/}.zip
+          find ./ -type d | xargs chmod 755
+          find ./ -name '*.php' | xargs chmod 644
+          echo ${GITHUB_SHA} > build.txt
+          make build
+          zip $BUILD_DIR/$ZIP_FILENAME build.txt
+          mkdir -p $DIST_DIR_GITHUB && cp $BUILD_DIR/$ZIP_FILENAME $DIST_DIR_GITHUB/$GITHUB_RELEASE_FILENAME
+          echo "ARTIFACT_PATH=$DIST_DIR_GITHUB/$GITHUB_RELEASE_FILENAME" >> $GITHUB_ENV
+          echo "ARTIFACT_NAME=${ZIP_FILENAME}" >> $GITHUB_ENV
+
+      - name: Generate Release Notes 📝
+        if: github.ref_type == 'tag' && env.DEPLOY_ENABLED == 'true'
+        run: |
+          curl -LO https://raw.githubusercontent.com/bmlt-enabled/release-notes-tool/master/gh-release-notes.sh
+          chmod +x gh-release-notes.sh
+          ./gh-release-notes.sh readme.txt "wp"
+          RELEASE_TYPE=$(if [[ "$GITHUB_REF_NAME" =~ "beta" ]]; then echo "true"; else echo "false"; fi)
+          echo "RELEASE_TYPE=${RELEASE_TYPE}" >> $GITHUB_ENV
+
+      - name: Create Release 🎉
+        uses: ncipollo/release-action@v1.21.0
+        if: github.ref_type == 'tag' && env.DEPLOY_ENABLED == 'true'
+        with:
+          artifacts: ${{ env.ARTIFACT_PATH }}
+          bodyFile: "changelog.txt"
+          prerelease: ${{ env.RELEASE_TYPE }}
+
+      - name: Wordpress Release ⛴
+        if: "!contains(github.ref, 'beta') && env.DEPLOY_ENABLED == 'true'"
+        id: wordpress-stable-release
+        env:
+          WORDPRESS_USERNAME : ${{ secrets.WORDPRESS_USERNAME }}
+          WORDPRESS_PASSWORD : ${{ secrets.WORDPRESS_PASSWORD }}
+        run: |
+          curl -LO https://raw.githubusercontent.com/bmlt-enabled/bmlt-wordpress-deploy/master/deploy-wordpress.sh
+          chmod +x deploy-wordpress.sh
+          ./deploy-wordpress.sh

@@ -1,0 +1,14 @@
+.project
+.settings/*
+.vscode/*
+.DS_Store
+.idea
+vendor/
+logs/
+build/
+*.zip
+.phpdoc/
+/tests/plugins/
+/.sandbox/
+/.phpunit.result.cache
+.phpunit.cache/

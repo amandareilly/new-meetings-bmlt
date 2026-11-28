@@ -1,0 +1,191 @@
+[
+  {
+    "date_int": "1742412459",
+    "date_string": "7:27 PM, 3/19/2025",
+    "change_type": "comdef_change_type_change",
+    "change_id": "39808",
+    "meeting_id": "19116",
+    "meeting_name": "Nuevo Amanecer",
+    "user_id": "1",
+    "user_name": "redacted",
+    "service_body_id": "1163",
+    "service_body_name": "South East Barrio Area",
+    "meeting_exists": "1",
+    "details": "The World Committee Code was changed from \"\" to \"x\".",
+    "json_data": {
+      "before": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      },
+      "after": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "x",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      }
+    }
+  },
+  {
+    "date_int": "1730596176",
+    "date_string": "1:09 AM, 11/3/2024",
+    "change_type": "comdef_change_type_change",
+    "change_id": "37685",
+    "meeting_id": "19116",
+    "meeting_name": "Nuevo Amanecer",
+    "user_id": "224",
+    "user_name": "redacted",
+    "service_body_id": "1163",
+    "service_body_name": "South East Barrio Area",
+    "meeting_exists": "1",
+    "details": "The meeting format was changed from \"ES, JT, O, WC\" to \"ES, JT, O\".",
+    "json_data": {
+      "before": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O",
+          "WC"
+        ],
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      },
+      "after": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O"
+        ],
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      }
+    }
+  },
+  {
+    "date_int": "1725998815",
+    "date_string": "8:06 PM, 9/10/2024",
+    "change_type": "comdef_change_type_change",
+    "change_id": "36802",
+    "meeting_id": "19116",
+    "meeting_name": "Nuevo Amanecer",
+    "user_id": "224",
+    "user_name": "redacted",
+    "service_body_id": "1163",
+    "service_body_name": "South East Barrio Area",
+    "meeting_exists": "1",
+    "details": "The meeting format was changed from \"\" to \"ES, JT, O, WC\".",
+    "json_data": {
+      "before": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "",
+        "time_zone": "",
+        "published": "1",
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      },
+      "after": {
+        "id_bigint": "19116",
+        "service_body_bigint": "1163",
+        "weekday_tinyint": "7",
+        "venue_type": "1",
+        "start_time": "19:30:00",
+        "lang_enum": "en",
+        "duration_time": "01:30:00",
+        "longitude": "-117.0914774",
+        "latitude": "32.7564814",
+        "worldid_mixed": "",
+        "time_zone": "",
+        "published": "1",
+        "formats": [
+          "ES",
+          "JT",
+          "O",
+          "WC"
+        ],
+        "meeting_name": "Nuevo Amanecer",
+        "location_street": "4776 El Cajon Blvd,   Ste #204",
+        "location_municipality": "San Diego",
+        "location_sub_province": "San Diego",
+        "location_postal_code_1": "92115"
+      }
+    }
+  }
+]
