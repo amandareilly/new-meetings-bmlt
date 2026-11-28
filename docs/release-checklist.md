@@ -4,11 +4,11 @@ Run in a terminal on macOS or Linux (bash or zsh). Replace `<github-user>` and t
 
 ## 0. Decide first
 
-- [ ] `Contributors:` in `readme.txt` and in the `new-meetings-bmlt.php` header: add your wordpress.org username next to `bmltenabled` (it is not known to the build).
-- [ ] `Tested up to: 6.9` in `readme.txt` is the newest WordPress the build sandbox had (6.9.11). CI and Docker use the latest 7.x. If you tested on 7.x, change it to that (for example `7.1`).
-- [ ] `tests/fixtures/live/server-info.json` holds the server's published `google_api_key`. Either leave it (public data), or add `google_api_key` to the scrub in `bin/capture-fixtures.sh`, blank it in the committed file, and run `make fixtures-derived`, before the repo goes public.
+- [x] `Contributors:` in `readme.txt` and in the `new-meetings-bmlt.php` header: `talknerdy2mee` only.
+- [x] `Tested up to: 7.1` in `readme.txt` (tests pass on WordPress 7.1.4).
+- [x] `tests/fixtures/live/server-info.json`: `google_api_key` is blank in the committed file, and `bin/capture-fixtures.sh` blanks it on capture.
 - [ ] `{{new_since}}` is the bare date ("Nov 9"); `{{new_since_text}}` is "New since Nov 9". Keep both, or say what to change.
-- [ ] Open question Q7 (pinning `custom_query` on crouton's details view) is not applied; a visitor's `?custom_query=` can still change the details view. Accept it for 1.0.0, or ask for the fix.
+- [x] Open question Q7 (pinning `custom_query` on crouton's details view) is applied: on `?meeting-id=` the details view ignores a visitor's `?custom_query=` (see the M7 review fixes in `docs/build-log.md`).
 
 ## 1. Composer lock
 
@@ -128,7 +128,7 @@ Expected: no rows.
 
 ## 5. Screenshots to capture
 
-Save as PNG, about 1280 px wide, with the file names below. Put them in `assets/` (export-ignored; wordpress.org takes them from the SVN `assets` folder, `deploy-wordpress.sh` copies them if present). Use the Twenty Twenty-Five theme and `https://bmlt.wszf.org/main_server/`, body 1155.
+Save as PNG, about 1280 px wide, with the file names below. Put them in `assets/` (export-ignored). wordpress.org takes screenshots from the plugin's SVN `assets` folder, and `deploy-wordpress.sh` does not copy them there: after the plugin is approved, upload them once by hand (see section 9). Use the Twenty Twenty-Five theme and `https://bmlt.wszf.org/main_server/`, body 1155.
 
 | File | Contents (matches the readme caption) |
 |---|---|
@@ -148,54 +148,51 @@ git add assets && git commit -m "Add screenshots"
 
 Install and sign in to the GitHub CLI once: `brew install gh && gh auth login`.
 
+Done: the repo is https://github.com/amandareilly/new-meetings-bmlt (public), created with `gh repo create new-meetings-bmlt --public --source=. --remote=origin --push`.
+
+Workflows:
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `pull-request` | pull request to `main` | lint, fixtures, test on PHP 8.3/8.4/8.5, `test (PHP 8.0, WP 6.5)` |
+| `latest` | push to `main` | lint, the same tests, `package` (uploads the build zip as a run artifact, kept 30 days) |
+| `release` | any tag | lint, the same tests, `package` (GitHub release; wordpress.org for non-beta tags once the secrets exist) |
+
+Change things through a pull request so CI runs first:
+
 ```bash
-git push --force-with-lease origin main 2>/dev/null || true   # ignore if no remote yet
-gh repo create <github-user>/new-meetings-bmlt --public --source=. --remote=origin --push
-```
-
-(For the organisation repo, use `bmlt-enabled/new-meetings-bmlt` if you have rights. The readme's issue link points there.)
-
-Open a pull request first to see CI run, then merge:
-
-```bash
-git checkout -b ci-check && git push -u origin ci-check
 gh pr create --fill
 gh pr checks --watch
 ```
 
-Expected green jobs: lint, fixtures, test on PHP 8.3/8.4/8.5, and `test (PHP 8.0, WP 6.5)`. If the 6.5 job fails on the wp-phpunit pin, tell me which test.
-
-Secrets and variables. The workflows stay green with none set; the deploy steps only run when `DEPLOY_ENABLED` is `true`.
+Secrets: none are needed for CI, the build artifact or GitHub releases (they use the built-in `GITHUB_TOKEN`). The wordpress.org step needs two, set only after wordpress.org approves the plugin (section 9). Each command prompts for its value:
 
 ```bash
-# Optional: Slack notifications on failure
-gh secret set SLACK_WEBHOOK_URL --body '<webhook-url>'
-
-# Only for the wordpress.org release (step 8). Not needed for beta tags.
-gh secret set WORDPRESS_USERNAME --body '<wordpress.org-username>'
-gh secret set WORDPRESS_PASSWORD            # prompts; paste the password
-
-# Allows the GitHub release step (beta tags make a prerelease and never go to wordpress.org)
-gh variable set DEPLOY_ENABLED --body true
+gh secret set WORDPRESS_USERNAME --repo amandareilly/new-meetings-bmlt
+gh secret set WORDPRESS_PASSWORD --repo amandareilly/new-meetings-bmlt
 ```
+
+Until `WORDPRESS_PASSWORD` exists, a non-beta tag still makes the GitHub release and shows a notice that wordpress.org was skipped.
 
 ## 7. Tag the beta
 
 Do this only after sections 1 to 6 pass and `main` has everything merged.
 
+Tags are the plugin version with no `v`, as in the other BMLT plugins: `1.0.0-beta1`, then `1.0.0`. `deploy-wordpress.sh` refuses a tag that differs from `Version:` (a `v1.0.0` tag against `Version: 1.0.0` fails).
+
 ```bash
 git checkout main && git pull
 make build && unzip -Z1 build/new-meetings-bmlt.zip | wc -l
-git tag v1.0.0-beta1
-git push origin v1.0.0-beta1
+git tag 1.0.0-beta1
+git push origin 1.0.0-beta1
 gh run watch
-gh release view v1.0.0-beta1
+gh release view 1.0.0-beta1
 ```
 
-The release workflow lints, runs the tests, builds `new-meetings-bmlt-v1.0.0-beta1.zip`, and (with `DEPLOY_ENABLED=true`) creates a GitHub prerelease with the notes from the `= 1.0.0 =` changelog. A tag containing `beta` skips the wordpress.org step. Download the release zip for M9:
+The release workflow lints, runs the tests, builds the zip, and creates a GitHub prerelease with the notes from the `= 1.0.0 =` changelog. The release asset is `new-meetings-bmlt.zip`. A tag containing `beta` skips the wordpress.org step. Download the release zip for M9:
 
 ```bash
-gh release download v1.0.0-beta1 --pattern '*.zip' --dir ~/Downloads
+gh release download 1.0.0-beta1 --pattern '*.zip' --dir ~/Downloads
 ```
 
 Check on a clean WordPress 6.5 / PHP 8.0 site (the M8 done-when):
@@ -210,7 +207,7 @@ docker rm -f nm-clean-wp nm-clean-db
 ## 8. Acceptance check on a staging site
 
 1. Use any non-production WordPress site (a staging copy of a live site, or a fresh install) running PHP 8.0+ and WordPress 6.5+, with outbound HTTPS to the root server allowed. Set it to discourage search engines.
-2. Install the beta zip: Plugins, Add New, Upload `new-meetings-bmlt-v1.0.0-beta1.zip`. Install and activate crouton (4.3.6 tested).
+2. Install the beta zip: Plugins, Add New, Upload `new-meetings-bmlt.zip` from the `1.0.0-beta1` release. Install and activate crouton (4.3.6 tested).
 3. Settings: your root server URL and a region (or other parent) service body `<REGION>`. Create a page "New Meetings" with `[new_meetings services="<REGION>" display="full"]`. Add a widget with `[new_meetings services="<AREA>" limit="3"]`, where `<AREA>` is a child of `<REGION>`. Set "New meetings page" to the new page.
 4. Press Refresh now in Meeting Lists, New Meetings (curl cannot do this). The status panel shows no error.
 5. Run the acceptance script (written in M9; it needs `curl` and `grep` only):
@@ -239,9 +236,19 @@ git diff --stat tests/fixtures/live/_candidates.json            # don't commit a
 
 ```bash
 git checkout main && git pull
-git tag v1.0.0
-git push origin v1.0.0
+git tag 1.0.0
+git push origin 1.0.0
 gh run watch
 ```
 
 A tag without `beta` runs the wordpress.org deploy step. Check https://wordpress.org/plugins/new-meetings-bmlt/ afterwards.
+
+- [ ] Upload the screenshots to SVN `assets/` once (the deploy script only writes `trunk` and `tags`):
+
+```bash
+svn co https://plugins.svn.wordpress.org/new-meetings-bmlt/assets nm-svn-assets
+cp assets/screenshot-*.png nm-svn-assets/
+svn add --force nm-svn-assets/screenshot-*.png
+svn ci nm-svn-assets -m "Add screenshots" --username talknerdy2mee   # prompts for the password
+rm -rf nm-svn-assets
+```
