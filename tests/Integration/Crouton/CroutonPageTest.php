@@ -136,6 +136,29 @@ class CroutonPageTest extends WP_UnitTestCase
     }
 
     /**
+     * One request in block-theme order (wp-includes/template-canvas.php): the template, the_content included,
+     * is rendered before wp_head, so before crouton's scan on wp_enqueue_scripts. Returns the page body.
+     *
+     * @param array<string, string> $query Raw values (encoded here).
+     */
+    private function visitBlockTheme(int $postId, array $query = []): string
+    {
+        Services::reset();
+        Services::useClock(FixedClock::atCapture());
+        Services::useApiClient($this->client);
+        NewMeetingsBmlt::getInstance()->bridge()->reset();
+        $GLOBALS['wp_scripts'] = null;
+        $GLOBALS['wp_styles'] = null;
+        $this->scanned = null;
+        $this->go_to(add_query_arg(array_map('rawurlencode', $query), get_permalink($postId)));
+        $this->assertSame(0, did_action('wp_enqueue_scripts'), 'block-theme order needs a request before wp_head');
+        $html = $this->content();
+        do_action('wp_enqueue_scripts');
+
+        return $html;
+    }
+
+    /**
      * @param array<string, string> $query Raw values (encoded here).
      */
     private function visit(int $postId, array $query = []): void
@@ -349,6 +372,86 @@ class CroutonPageTest extends WP_UnitTestCase
         $this->assertIsInt($notice);
         $this->assertIsInt($tabs);
         $this->assertLessThan($tabs, $notice);
+    }
+
+    public function test_block_theme_renders_crouton_before_scan(): void
+    {
+        $html = $this->visitBlockTheme($this->page());
+
+        $this->assertStringContainsString('<div id="bmlt-tabs" class="bmlt-tabs hide"></div>', $html);
+        $this->assertSame(0, $this->builtInItems($html));
+        // Crouton's later scan sees the same swap and builds the config for that markup.
+        $this->assertSame('[bmlt_tabs custom_query="&meeting_ids%5B%5D=21480&meeting_ids%5B%5D=21479&meeting_ids%5B%5D=21430"]', $this->scanned);
+        $this->assertTrue(wp_script_is('croutonjs', 'enqueued'));
+        $config = $this->config();
+        $this->assertSame(self::IDS, $config['custom_query']);
+        $this->assertSame([], $config['extra_meetings']);
+    }
+
+    public function test_block_theme_empty_state_finder(): void
+    {
+        $this->client->route('GetChanges', ['service_body_id' => 1155], 'derived/window-empty.json');
+        $html = $this->visitBlockTheme($this->page());
+
+        $notice = strpos($html, '<div class="new-meetings-notice">No new meetings in the last 30 days</div>');
+        $tabs = strpos($html, '<div id="bmlt-tabs"');
+        $this->assertIsInt($notice);
+        $this->assertIsInt($tabs);
+        $this->assertLessThan($tabs, $notice);
+        $this->assertSame('[bmlt_tabs service_body_parent="1155"]', $this->scanned);
+        $this->assertNull($this->config()['custom_query']);
+    }
+
+    public function test_block_theme_details_view(): void
+    {
+        $html = $this->visitBlockTheme($this->page(), ['meeting-id' => '21479']);
+
+        $this->assertStringContainsString('<bmlt-handlebar', $html);
+        $this->assertSame(0, $this->builtInItems($html));
+        $this->assertSame('&meeting_ids[]=21479', $this->config()['custom_query']);
+    }
+
+    public function test_block_theme_fallbacks(): void
+    {
+        // Crouton inactive: nothing to swap, before or after the scan.
+        add_filter('new_meetings_crouton_active', '__return_false');
+        $html = $this->visitBlockTheme($this->page());
+        $this->assertSame(3, $this->builtInItems($html));
+        $this->assertStringNotContainsString('bmlt-tabs', $html);
+        remove_all_filters('new_meetings_crouton_active');
+        $this->resetEnqueueCount();
+
+        // A crouton tag earlier in the content wins, as it does in crouton's scan.
+        $html = $this->visitBlockTheme($this->page("[bmlt_tabs service_body=\"1163\"]\n\n" . self::PAGE));
+        $this->assertSame(3, $this->builtInItems($html));
+        $this->assertSame(1, substr_count($html, 'id="bmlt-tabs"'));
+    }
+
+    public function test_block_theme_other_post_in_loop_not_swapped(): void
+    {
+        // The queried page has no shortcode; another post's content rendered on it (a query loop) stays built-in.
+        $other = $this->page();
+        $this->go_to(get_permalink($this->page('Just a page.')));
+        NewMeetingsBmlt::getInstance()->bridge()->reset();
+        Services::reset();
+        Services::useClock(FixedClock::atCapture());
+        Services::useApiClient($this->client);
+        $GLOBALS['post'] = get_post($other);
+        setup_postdata($GLOBALS['post']);
+        $html = (string) apply_filters('the_content', get_post($other)->post_content);
+        wp_reset_postdata();
+
+        $this->assertSame(3, $this->builtInItems($html));
+        $this->assertStringNotContainsString('bmlt-tabs', $html);
+    }
+
+    /**
+     * did_action() counts for the whole test; a second block-theme request in one test needs it back at 0.
+     */
+    private function resetEnqueueCount(): void
+    {
+        global $wp_actions;
+        unset($wp_actions['wp_enqueue_scripts']);
     }
 
     public function test_fallback_when_not_in_post_content(): void

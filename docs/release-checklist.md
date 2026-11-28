@@ -53,11 +53,12 @@ make fixtures-derived && git diff --exit-code tests/fixtures/derived
 ```bash
 make build
 unzip -Z1 build/new-meetings-bmlt.zip | sort
-unzip -Z1 build/new-meetings-bmlt.zip | grep -E '^(tests|bin|docs|vendor|\.sandbox|\.github|assets)/|composer|phpunit|Dockerfile|docker-compose|Makefile|CONTRIBUTING|\.phpcs' && echo "FOUND DEV FILES" || echo "zip is clean"
+unzip -Z1 build/new-meetings-bmlt.zip | grep -v '^new-meetings-bmlt/' && echo "FILES OUTSIDE THE FOLDER" || echo "all inside new-meetings-bmlt/"
+unzip -Z1 build/new-meetings-bmlt.zip | grep -E '^new-meetings-bmlt/((tests|bin|docs|vendor|\.sandbox|\.github|assets)/|.*(composer|phpunit|Dockerfile|docker-compose|Makefile|CONTRIBUTING|\.phpcs))' && echo "FOUND DEV FILES" || echo "zip is clean"
 grep -rniI upcoming --exclude-dir={.git,vendor,docs,.sandbox,build} . | head
 ```
 
-Expected: `zip is clean` and nothing from the grep. The zip holds only `new-meetings-bmlt.php`, `index.php`, `uninstall.php`, `license.txt`, `readme.txt`, `src/`, `css/`, `js/` and `templates/`. `make build` packages the last commit, so commit first.
+Expected: `all inside new-meetings-bmlt/`, `zip is clean`, and nothing from the grep. Inside the `new-meetings-bmlt/` folder the zip holds only `new-meetings-bmlt.php`, `index.php`, `uninstall.php`, `license.txt`, `readme.txt`, `src/`, `css/`, `js/` and `templates/`. The folder means WordPress installs it as `wp-content/plugins/new-meetings-bmlt` whatever the zip file is called. `make build` packages the last commit, so commit first. (`ZIP_PREFIX= make build` makes the flat zip the wordpress.org deploy uses; the release workflow builds both.)
 
 Version check (all four must say 1.0.0):
 
@@ -101,7 +102,7 @@ Activate crouton in Plugins. For the without-crouton checks, deactivate it again
 1. On a page, add a Shortcode block: `[new_meetings services="<REGION>"]`. Check the list markup, the badge, the "See all new meetings" link (set "New meetings page" in settings first), and a name link.
 2. Repeat with crouton deactivated: the list shows, name links are not links.
 3. `[new_meetings services="<REGION>" limit="3" show_area="1"]`, then `limit="0"`.
-4. Put a template in the Compact template setting (`<li>{{meeting_name}}: {{weekday}} {{start_time}} {{new_since_text}}</li>`) and check the output. Add a `<script>` to it: it must not appear.
+4. Put a template in the Compact template setting (`<strong>{{meeting_name}}</strong>: {{weekday}} {{start_time}} {{new_since_text}}`) and check the output: each meeting is one `<li class="new-meetings-item">` with no `<li>` nested inside it. Add a `<script>` to it: it must not appear.
 5. As an administrator, use `services="9999"`: view source for the `<!-- New Meetings BMLT: service body 9999 ... -->` comment. Log out: the comment is gone.
 6. Decide on `{{new_since}}` (section 0).
 

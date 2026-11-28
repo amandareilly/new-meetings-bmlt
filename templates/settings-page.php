@@ -127,7 +127,7 @@ $status = $view['status'];
                 <td>
                     <textarea id="new_meetings_compact_template" class="large-text code" rows="6" name="<?php echo esc_attr($name); ?>[compact_template]"><?php echo esc_textarea($o['compact_template']); ?></textarea>
                     <p class="description">
-                        <?php esc_html_e('HTML for each meeting in the widget. Blank uses the built-in layout. Tokens:', 'new-meetings-bmlt'); ?>
+                        <?php esc_html_e('HTML for each meeting in the widget, inside its <li>. Blank uses the built-in layout. Tokens:', 'new-meetings-bmlt'); ?>
                         <?php foreach ($view['tokens'] as $token => $label) : ?>
                             <code title="<?php echo esc_attr($label); ?>">{{<?php echo esc_html($token); ?>}}</code>
                         <?php endforeach; ?>
