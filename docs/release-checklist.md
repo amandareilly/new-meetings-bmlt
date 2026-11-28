@@ -211,13 +211,13 @@ docker rm -f nm-clean-wp nm-clean-db
 2. Install the beta zip: Plugins, Add New, Upload `new-meetings-bmlt.zip` from the `1.0.0-beta1` release. Install and activate crouton (4.3.6 tested).
 3. Settings: your root server URL and a region (or other parent) service body `<REGION>`. Create a page "New Meetings" with `[new_meetings services="<REGION>" display="full"]`. Add a widget with `[new_meetings services="<AREA>" limit="3"]`, where `<AREA>` is a child of `<REGION>`. Set "New meetings page" to the new page.
 4. Press Refresh now in Meeting Lists, New Meetings (curl cannot do this). The status panel shows no error.
-5. Run the acceptance script (written in M9; it needs `curl` and `grep` only):
+5. Run the acceptance script (it needs bash 3.2+, `curl` and `grep`). The last argument is the widget's `limit` (default 5):
 
 ```bash
-bash bin/acceptance.sh https://<staging-host> /new-meetings/ /<widget-page-path>/
+bash bin/acceptance.sh https://<staging-host> /new-meetings/ /<widget-page-path>/ 3
 ```
 
-   It checks: the widget lists no more than its limit; the page's crouton config has `meeting_ids[]=` for every ID in the widget's full list; `?meeting-id=<first>` returns the details config; `?custom_query=...` and `?root_server=...` leave the config unchanged; two cached loads are each under one second.
+   It checks: the widget lists no more than its limit; the page's crouton config has `meeting_ids[]=` for every ID the widget lists; `?meeting-id=<first>` returns the details config for that meeting; `?custom_query=...` and `?root_server=...` leave the config's `custom_query` and `root_server` unchanged; two cached loads of each page are each under one second. It prints PASS or FAIL per check and exits 1 if any check fails. Run on 1.0.0-beta1 on 2026-11-27: 9 passed on a classic theme (Blocksy) and on Twenty Twenty-Five.
 6. Compare the list with a fresh capture and the BMLT admin by hand:
 
 ```bash

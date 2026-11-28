@@ -51,7 +51,7 @@ new-meetings-bmlt/
 │  ├─ install-test-plugins.sh     # downloads crouton 4.3.6 zip for the crouton test group
 │  ├─ capture-fixtures.sh         # §5.3, run on your machine
 │  ├─ build-fixtures.php          # derives hand-built fixtures from captured ones (§5.2)
-│  ├─ acceptance.sh               # M9 staging checks (curl + jq)
+│  ├─ acceptance.sh               # M9 staging checks (curl + grep)
 │  ├─ first-session.sh            # §7.3, run once with bash
 │  └─ check-core-purity.sh
 ├─ css/new-meetings.css   css/select2.min.css
