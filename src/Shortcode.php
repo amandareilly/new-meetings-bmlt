@@ -21,6 +21,7 @@ class Shortcode
 {
     public const TAG = 'new_meetings';
     public const STYLE = 'new-meetings';
+    public const POPUP_SCRIPT = 'new-meetings-popup';
 
     /**
      * @param CroutonBridge|null $bridge The crouton page bridge (null: never the crouton page).
@@ -76,7 +77,11 @@ class Shortcode
             'crouton' => Crouton::options(),
             'page_url' => $pageUrl,
             'root' => $query->root(),
+            'popup' => $a->popup(),
         ]);
+        if ($a->popup()) {
+            $this->enqueuePopup();
+        }
 
         $more = '';
         $link = $a->moreLink() !== '' ? $a->moreLink() : $pageUrl;
@@ -198,13 +203,50 @@ class Shortcode
     }
 
     /**
+     * The ?ver= of a plugin asset: the plugin version plus the file's modification time, so a browser fetches
+     * the new file after an update even when the version number stays the same (betas of one version).
+     */
+    public static function assetVersion(string $relative): string
+    {
+        $mtime = @filemtime(dirname(__DIR__) . '/' . $relative);
+
+        return NEW_MEETINGS_VERSION . ($mtime !== false ? '.' . $mtime : '');
+    }
+
+    /**
+     * The popup script (in the footer, so it works for a shortcode rendered after wp_head), with its labels.
+     */
+    private function enqueuePopup(): void
+    {
+        if (!wp_script_is(self::POPUP_SCRIPT, 'registered')) {
+            wp_register_script(
+                self::POPUP_SCRIPT,
+                plugins_url('js/new-meetings-popup.js', dirname(__DIR__) . '/new-meetings-bmlt.php'),
+                [],
+                self::assetVersion('js/new-meetings-popup.js'),
+                ['in_footer' => true, 'strategy' => 'defer']
+            );
+            wp_localize_script(self::POPUP_SCRIPT, 'NewMeetingsPopup', [
+                'close' => __('Close', 'new-meetings-bmlt'),
+                'directions' => __('Get directions', 'new-meetings-bmlt'),
+                'join' => __('Join online', 'new-meetings-bmlt'),
+                'phone' => __('Join by phone', 'new-meetings-bmlt'),
+                'details' => __('Full meeting details', 'new-meetings-bmlt'),
+                'virtual' => __('Online meeting', 'new-meetings-bmlt'),
+                'newTab' => __('(opens in a new tab)', 'new-meetings-bmlt'),
+            ]);
+        }
+        wp_enqueue_script(self::POPUP_SCRIPT);
+    }
+
+    /**
      * The stylesheet, and the Custom CSS setting as inline style (it is sanitized when saved; a "<" is
      * refused again here).
      */
     private function enqueueStyle(string $css): void
     {
         if (!wp_style_is(self::STYLE, 'registered')) {
-            wp_register_style(self::STYLE, plugins_url('css/new-meetings.css', dirname(__DIR__) . '/new-meetings-bmlt.php'), [], NEW_MEETINGS_VERSION);
+            wp_register_style(self::STYLE, plugins_url('css/new-meetings.css', dirname(__DIR__) . '/new-meetings-bmlt.php'), [], self::assetVersion('css/new-meetings.css'));
         }
         wp_enqueue_style(self::STYLE);
 

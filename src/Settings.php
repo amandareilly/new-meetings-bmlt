@@ -155,7 +155,7 @@ class Settings
             'new-meetings-admin',
             plugins_url('js/new-meetings-admin.js', $file),
             ['jquery', 'new-meetings-select2'],
-            defined('NEW_MEETINGS_VERSION') ? NEW_MEETINGS_VERSION : false,
+            defined('NEW_MEETINGS_VERSION') ? Shortcode::assetVersion('js/new-meetings-admin.js') : false,
             true
         );
     }

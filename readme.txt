@@ -67,6 +67,9 @@ Ex. [new_meetings services="12" more_link="/new-meetings/"]
 **badge_text** The word shown on each meeting, up to 30 characters. Default: "New" (or the Settings value).
 Ex. [new_meetings services="12" badge_text="Just added"]
 
+**popup** Clicking a meeting in the list opens a popup with its details instead of following its link. Use 1 or 0. Default: 0 (off, or the Settings value). See Meeting popup below.
+Ex. [new_meetings services="12" popup="1"]
+
 **Crouton attributes** With display="full" and crouton active, any other attribute is passed on to crouton, for example view_by, has_areas, or show_map. The attributes root_server, services, custom_query and anything starting with service_body are set by this plugin and cannot be overridden.
 Ex. [new_meetings services="12" display="full" view_by="city" has_areas="1"]
 
@@ -77,6 +80,16 @@ The full list uses the crouton plugin (https://wordpress.org/plugins/crouton/) w
 Put the shortcode in the post content of a page: the page then shows crouton's table with exactly the new meetings. Clicking a meeting opens crouton's meeting details, always for the meeting that was clicked. When there are no new meetings, the empty text is shown above crouton's regular meeting finder, for the service bodies the root server has (or, if it has none of them, for the service bodies in crouton's own settings). Widgets use the compact list; their meeting links open the meeting's details on the page set as crouton's meeting details page, or else on the New meetings page you chose in the settings (a link is added with ?meeting-id=). Without crouton, the compact list has no meeting links.
 
 The crouton page works only inside page or post content. If your page builder does not run the normal content filter, or a crouton shortcode comes before ours on the page, you get the built-in list instead. Nothing breaks.
+
+== Meeting popup ==
+
+Turn on Meeting popup under Meeting Lists, New Meetings (or use popup="1" on one shortcode), and clicking a meeting name in the list opens a card with the meeting's day and time, address and location notes, a Get directions button, the online meeting link and phone number, and comments. When crouton is active the card also links to crouton's full details page. The popup needs no crouton and works in any theme and in widget areas. Escape, the close button or a click outside the card closes it. A click with Ctrl or Cmd held still opens the details page in a new tab.
+
+The popup's colors are CSS variables, so the Custom CSS setting can match your theme, for example:
+
+`.nm-popup-root { --nm-popup-accent: #7a1f5c; --nm-popup-badge-bg: rgba(122, 31, 92, 0.1); }`
+
+Variables: --nm-popup-bg, --nm-popup-text, --nm-popup-muted, --nm-popup-rule, --nm-popup-accent, --nm-popup-accent-text, --nm-popup-badge-bg and --nm-popup-radius.
 
 == Compact template ==
 
@@ -99,6 +112,8 @@ Tokens:
 * any BMLT field name, such as {{location_text}} or {{formats}}. Fields named *_link or *_url are written as addresses; all other fields are written as plain text.
 
 Unknown tokens are left empty. A token inside href or src is filled with a safe address. The result is filtered like post content, so scripts and unsafe markup are removed.
+
+With the meeting popup on, give any element in the template data-nm-meeting="{{id_bigint}}" and clicking it opens that meeting's popup, for example `<a href="{{details_url}}" data-nm-meeting="{{id_bigint}}">{{meeting_name}}</a>`.
 
 CSS hooks (also usable in the Custom CSS setting): .new-meetings (the wrapper, plus .new-meetings-compact or .new-meetings-full), .new-meetings-item, .new-meetings-name, .new-meetings-when, .new-meetings-where, .new-meetings-area, .new-meetings-since and .new-meetings-more.
 
@@ -169,3 +184,4 @@ Select2 4.0.13 (https://select2.org/), MIT License, Copyright (c) 2012-2017 Kevi
 * Compact list for widgets with a "See all" link, and a full list that uses crouton's table when crouton is active.
 * Settings page with a service body picker, a status panel and a Refresh now button.
 * Custom compact template, custom CSS, badge text and empty text.
+* Optional meeting popup: clicking a meeting in the list shows its time, address, directions and online link, with or without crouton.

@@ -20,6 +20,7 @@ namespace NewMeetings\Core;
  *  empty_text    text for an empty list
  *  more_link     overrides the New meetings page link
  *  badge_text    at most 30 characters
+ *  popup         1 or 0: clicking a meeting opens the details popup
  *
  * Every other attribute is kept in passthrough() for the crouton page (M7).
  */
@@ -47,7 +48,7 @@ class Atts
      */
     public const CONTROLLED = [
         'root_server', 'services', 'recursive', 'days', 'dormancy', 'limit', 'display', 'show_area',
-        'empty_text', 'more_link', 'badge_text', 'custom_query',
+        'empty_text', 'more_link', 'badge_text', 'custom_query', 'popup',
     ];
 
     private function __construct(
@@ -58,7 +59,8 @@ class Atts
         private string $emptyText,
         private string $moreLink,
         private string $badgeText,
-        private array $passthrough
+        private array $passthrough,
+        private bool $popup = false
     ) {
     }
 
@@ -110,8 +112,17 @@ class Atts
             $emptyText,
             self::link($atts['more_link'] ?? null),
             $badge === '' ? self::DEFAULT_BADGE : $badge,
-            self::passthroughFrom($atts)
+            self::passthroughFrom($atts),
+            self::flag($atts['popup'] ?? null) ?? self::flag($options['popup'] ?? null) ?? false
         );
+    }
+
+    /**
+     * Whether clicking a meeting in the list opens the details popup instead of following its link.
+     */
+    public function popup(): bool
+    {
+        return $this->popup;
     }
 
     public function query(): Query

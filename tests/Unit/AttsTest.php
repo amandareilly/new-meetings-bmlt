@@ -167,6 +167,17 @@ class AttsTest extends TestCase
         $this->assertSame('1', $this->parse([], ['show_area' => '1'])->showAreaMode());
     }
 
+    public function test_popup_attr(): void
+    {
+        $this->assertFalse($this->parse([])->popup(), 'off by default');
+        $this->assertTrue($this->parse([], ['popup' => 1])->popup(), 'the option');
+        $this->assertTrue($this->parse(['popup' => '1'])->popup());
+        $this->assertTrue($this->parse(['popup' => 'yes'])->popup());
+        $this->assertFalse($this->parse(['popup' => '0'], ['popup' => 1])->popup(), 'the attribute wins');
+        $this->assertTrue($this->parse(['popup' => 'maybe'], ['popup' => 1])->popup(), 'unclear: the option');
+        $this->assertArrayNotHasKey('popup', $this->parse(['popup' => '1', 'view_by' => 'city'])->passthrough(), 'not passed to crouton');
+    }
+
     public function test_show_area_auto_rule(): void
     {
         $region = $this->parse(['services' => '1155']);

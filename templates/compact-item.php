@@ -2,16 +2,20 @@
 /**
  * The built-in compact list item (one meeting). Included by NewMeetings\Render\CompactList.
  *
- * @var array<string, string> $item name, url, weekday, time, place, area, since: plain values, escaped here.
+ * @var array<string, mixed> $item id, popup (bool), name, url, weekday, time, place, area, since: plain values, escaped here.
  */
 
 defined('ABSPATH') || exit;
 
+$popup = !empty($item['popup']);
+$opens = $popup ? ' data-nm-meeting="' . esc_attr((string) $item['id']) . '" aria-haspopup="dialog"' : '';
 ?>
 <li class="new-meetings-item">
     <span class="new-meetings-name">
-        <?php if ($item['url'] !== '') : ?>
-            <a href="<?php echo esc_url($item['url']); ?>"><?php echo esc_html($item['name']); ?></a>
+        <?php if ($popup && $item['url'] === '') : ?>
+            <button type="button" class="new-meetings-open" data-nm-meeting="<?php echo esc_attr($item['id']); ?>" aria-haspopup="dialog"><?php echo esc_html($item['name']); ?></button>
+        <?php elseif ($item['url'] !== '') : ?>
+            <a href="<?php echo esc_url($item['url']); ?>"<?php echo $opens; // Built from esc_attr() above. ?>><?php echo esc_html($item['name']); ?></a>
         <?php else : ?>
             <?php echo esc_html($item['name']); ?>
         <?php endif; ?>
