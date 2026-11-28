@@ -123,6 +123,14 @@ $status = $view['status'];
                 </td>
             </tr>
             <tr>
+                <th scope="row"><?php esc_html_e('Meeting popup', 'new-meetings-bmlt'); ?></th>
+                <td>
+                    <input type="hidden" name="<?php echo esc_attr($name); ?>[popup]" value="0">
+                    <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[popup]" value="1"<?php checked((int) $o['popup'], 1); ?>> <?php esc_html_e('Clicking a meeting in the compact list opens a popup with its details', 'new-meetings-bmlt'); ?></label>
+                    <p class="description"><?php esc_html_e('The popup shows the time, address, directions and online meeting link, with a link to the full details page when crouton is active. Off: the meeting name links to the details page. The popup shortcode attribute overrides this.', 'new-meetings-bmlt'); ?></p>
+                </td>
+            </tr>
+            <tr>
                 <th scope="row"><label for="new_meetings_compact_template"><?php esc_html_e('Compact template', 'new-meetings-bmlt'); ?></label></th>
                 <td>
                     <textarea id="new_meetings_compact_template" class="large-text code" rows="6" name="<?php echo esc_attr($name); ?>[compact_template]"><?php echo esc_textarea($o['compact_template']); ?></textarea>

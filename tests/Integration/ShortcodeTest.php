@@ -35,6 +35,8 @@ class ShortcodeTest extends WP_UnitTestCase
         add_filter('new_meetings_crouton_active', '__return_false');
         wp_dequeue_style('new-meetings');
         wp_deregister_style('new-meetings');
+        wp_dequeue_script('new-meetings-popup');
+        wp_deregister_script('new-meetings-popup');
         $this->log = (string) tempnam(sys_get_temp_dir(), 'nm-log');
         $this->previousLog = (string) ini_get('error_log');
         ini_set('error_log', $this->log);
@@ -534,5 +536,139 @@ class ShortcodeTest extends WP_UnitTestCase
         unset($row['id_bigint']);
 
         return $this->withFields(21430, $row);
+    }
+
+    /**
+     * The popup data block of $html, decoded.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function popupData(string $html): array
+    {
+        $this->assertSame(1, preg_match('#<script type="application/json" class="new-meetings-popup-data">(.*?)</script>#s', $html, $m), 'no popup data');
+        $data = json_decode($m[1], true);
+        $this->assertIsArray($data);
+
+        return $data;
+    }
+
+    public function test_popup_off_by_default(): void
+    {
+        $html = $this->render('services="1155"');
+
+        $this->assertStringNotContainsString('data-nm-meeting', $html);
+        $this->assertStringNotContainsString('new-meetings-popup-data', $html);
+        $this->assertFalse(wp_script_is('new-meetings-popup', 'enqueued'));
+    }
+
+    public function test_popup_setting_and_attribute(): void
+    {
+        $this->options(['popup' => 1]);
+        $html = $this->render('services="1155"');
+        $this->assertSame(3, substr_count($html, 'data-nm-meeting="'));
+        $this->assertTrue(wp_script_is('new-meetings-popup', 'enqueued'));
+        $this->assertSame(['21480', '21479', '21430'], array_map('strval', array_keys($this->popupData($html))));
+
+        // popup="0" turns it off for one shortcode; popup="1" turns it on when the setting is off.
+        $this->assertStringNotContainsString('data-nm-meeting', $this->render('services="1155" popup="0"'));
+        $this->options([]);
+        $this->assertStringContainsString('data-nm-meeting="21480"', $this->render('services="1155" popup="1"'));
+        // The data covers only the meetings shown.
+        $this->assertSame(['21480'], array_map('strval', array_keys($this->popupData($this->render('services="1155" popup="1" limit="1"')))));
+    }
+
+    public function test_popup_without_crouton_uses_buttons(): void
+    {
+        $html = $this->render('services="1155" popup="1" limit="1"');
+
+        $this->assertStringContainsString('<button type="button" class="new-meetings-open" data-nm-meeting="21480" aria-haspopup="dialog">Hang in There</button>', $html);
+        $this->assertStringNotContainsString('<a ', $html);
+        $this->assertArrayNotHasKey('details', $this->popupData($html)['21480'], 'no crouton: no details link');
+    }
+
+    public function test_popup_with_crouton_keeps_the_link(): void
+    {
+        update_option(\NewMeetings\Crouton::OPTION, ['root_server' => self::ROOT . '/', 'meeting_details_href' => 'https://example.org/meetings/']);
+        add_filter('new_meetings_crouton_active', '__return_true', 20);
+        $html = $this->render('services="1155" popup="1" limit="1"');
+
+        $this->assertStringContainsString('<a href="https://example.org/meetings/?meeting-id=21480" data-nm-meeting="21480" aria-haspopup="dialog">Hang in There</a>', $html);
+        $this->assertSame('https://example.org/meetings/?meeting-id=21480', $this->popupData($html)['21480']['details']);
+    }
+
+    public function test_popup_fields(): void
+    {
+        $html = $this->render('services="1155" popup="1"');
+        $m = $this->popupData($html)['21430'];
+
+        $this->assertSame('The Chatterbox', $m['name']);
+        $this->assertSame('Tuesday 6:00 pm – 7:00 pm', $m['when']);
+        $this->assertSame('New since Oct 24', $m['since']);
+        $this->assertSame('North County Inland Area', $m['area']);
+        $this->assertSame(['13939 Poway Rd. Suite 11', 'Poway, CA 92064'], $m['address']);
+        $this->assertSame('upstairs', $m['info']);
+        $this->assertSame('https://www.google.com/maps/dir/?api=1&destination=32.9559128%2C-117.0291593', $m['directions']);
+        $this->assertArrayNotHasKey('virtual', $m);
+    }
+
+    public function test_popup_virtual_meeting(): void
+    {
+        $client = $this->withFields(21430, [
+            'venue_type' => '2',
+            'virtual_meeting_link' => 'https://zoom.example/j/123',
+            'virtual_meeting_additional_info' => 'Passcode: 1',
+            'phone_meeting_number' => '+1 555 0100',
+            'location_municipality' => "San   Marcos \t 92069",
+        ]);
+        $m = $this->popupData($this->render('services="1155" popup="1"', $client))['21430'];
+
+        $this->assertSame('https://zoom.example/j/123', $m['virtual']);
+        $this->assertSame('Passcode: 1', $m['virtual_info']);
+        $this->assertSame('+1 555 0100', $m['phone']);
+        foreach (['address', 'directions', 'info', 'place'] as $key) {
+            $this->assertArrayNotHasKey($key, $m, "virtual only: no $key");
+        }
+
+        // Hybrid keeps the address; repeated spaces in a field collapse to one.
+        Options::bumpGeneration();
+        $m = $this->popupData($this->render('services="1155" popup="1"', $this->withFields(21430, ['venue_type' => '3', 'location_municipality' => "San   Marcos \t 92069"])))['21430'];
+        $this->assertSame('San Marcos 92069, CA 92064', $m['address'][1]);
+    }
+
+    public function test_popup_data_is_safe(): void
+    {
+        $client = $this->withFields(21430, [
+            'meeting_name' => '</script><script>alert(1)</script>',
+            'comments' => "<img src=x onerror=alert(1)> & 'quotes' \"too\"",
+            'virtual_meeting_link' => 'javascript:alert(1)',
+            'latitude' => 'nope',
+        ]);
+        $html = $this->render('services="1155" popup="1"', $client);
+
+        $this->assertSame(1, substr_count($html, '</script>'), 'only the data block itself ends a script');
+        $this->assertStringNotContainsString('<script>alert', $html);
+        $this->assertStringNotContainsString('<img', $html);
+        $m = $this->popupData($html)['21430'];
+        $this->assertSame('</script><script>alert(1)</script>', $m['name'], 'the text survives as text');
+        $this->assertArrayNotHasKey('virtual', $m, 'only http(s) links');
+        $this->assertArrayNotHasKey('directions', $m, 'no directions without real coordinates');
+    }
+
+    public function test_popup_template_elements(): void
+    {
+        $this->options(['popup' => 1, 'compact_template' => '<a href="#" data-nm-meeting="{{id_bigint}}">{{meeting_name}}</a>']);
+        $html = $this->render('services="1155" limit="1"');
+
+        $this->assertStringContainsString('<a href="#" data-nm-meeting="21480">Hang in There</a>', $html, 'kses keeps data- attributes');
+        $this->assertArrayHasKey('21480', $this->popupData($html));
+    }
+
+    public function test_asset_versions_follow_the_files(): void
+    {
+        $this->options(['popup' => 1]);
+        $this->render('services="1155"');
+
+        $this->assertMatchesRegularExpression('/^' . preg_quote(NEW_MEETINGS_VERSION, '/') . '\.\d+$/', (string) wp_styles()->registered['new-meetings']->ver);
+        $this->assertMatchesRegularExpression('/^' . preg_quote(NEW_MEETINGS_VERSION, '/') . '\.\d+$/', (string) wp_scripts()->registered['new-meetings-popup']->ver);
     }
 }

@@ -41,6 +41,7 @@ class OptionsTest extends WP_UnitTestCase
         $this->assertSame('', $d['empty_text']);
         $this->assertSame('auto', $d['show_area'], 'owner decision Q3');
         $this->assertSame(0, $d['crouton_integration']);
+        $this->assertSame(0, $d['popup'], 'the meeting popup is off until a site turns it on');
         $this->assertSame(1, $d['cache_generation']);
         $this->assertSame($d, Options::get(), 'no option stored: the defaults');
     }
@@ -113,8 +114,9 @@ class OptionsTest extends WP_UnitTestCase
 
     public function test_checkboxes_and_show_area(): void
     {
-        $o = Options::sanitize(['recursive' => '0', 'crouton_integration' => 'on']);
-        $this->assertSame([0, 1], [$o['recursive'], $o['crouton_integration']]);
+        $o = Options::sanitize(['recursive' => '0', 'crouton_integration' => 'on', 'popup' => '1']);
+        $this->assertSame([0, 1, 1], [$o['recursive'], $o['crouton_integration'], $o['popup']]);
+        $this->assertSame(0, Options::sanitize(['popup' => '0'])['popup']);
         $this->assertSame(1, Options::sanitize([])['recursive'], 'a missing key keeps the stored value or default');
 
         foreach (['auto' => 'auto', '0' => '0', '1' => '1', 'yes' => 'auto', '' => 'auto'] as $in => $out) {
