@@ -314,6 +314,23 @@ class SettingsTest extends WP_UnitTestCase
         $this->assertStringContainsString('Simulated outage', $html, 'the status panel shows the last error');
     }
 
+    public function test_refresh_notice_not_repeated_after_a_save(): void
+    {
+        $this->configure();
+        $this->buildMenu(false);
+
+        $_GET = ['nm_refresh' => 'fresh', 'nm_found' => '2'];
+        $this->assertStringContainsString('Refreshed: 2 new meetings.', $this->page());
+
+        // Saving the form from that address comes back with the same query string plus settings-updated.
+        $_GET = ['nm_refresh' => 'fresh', 'nm_found' => '2', 'settings-updated' => 'true'];
+        $this->assertStringNotContainsString('Refreshed:', $this->page());
+
+        $removable = wp_removable_query_args();
+        $this->assertContains('nm_refresh', $removable);
+        $this->assertContains('nm_found', $removable);
+    }
+
     public function test_status_panel_shows_the_last_refresh(): void
     {
         $q = $this->configure();

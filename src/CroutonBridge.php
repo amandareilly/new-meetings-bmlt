@@ -55,6 +55,9 @@ class CroutonBridge
     /** Whether the current the_content pass has already printed the swapped tag. */
     private bool $given = false;
 
+    /** Whether crouton has scanned the content in this request (it calls Crouton_post_content once). */
+    private bool $scanned = false;
+
     public function register(): void
     {
         add_filter('Crouton_post_content', [$this, 'swapTag']);
@@ -70,6 +73,7 @@ class CroutonBridge
     {
         $this->swap = null;
         $this->given = false;
+        $this->scanned = false;
     }
 
     /**
@@ -93,6 +97,20 @@ class CroutonBridge
     public function swapTag($content)
     {
         $this->reset();
+        $this->scanned = true;
+
+        return $this->computeSwap($content);
+    }
+
+    /**
+     * The swap for $content (the raw saved content crouton scans), remembered in $this->swap.
+     *
+     * @param mixed $content
+     *
+     * @return mixed $content with the first eligible [new_meetings display="full"] replaced by its [bmlt_tabs] tag.
+     */
+    private function computeSwap($content)
+    {
         if (!is_string($content) || $content === '' || !Crouton::active() || isset($_GET['croutonjs-emitter'])) {
             return $content;
         }
@@ -231,8 +249,14 @@ class CroutonBridge
      */
     public function consume(array $atts): ?array
     {
+        if ($this->given || !doing_filter('the_content')) {
+            return null;
+        }
+        if ($this->swap === null) {
+            $this->swapBeforeScan();
+        }
         // Strictly the swapped post: a query loop on that page renders other posts' content too.
-        if ($this->swap === null || $this->given || !doing_filter('the_content')) {
+        if ($this->swap === null) {
             return null;
         }
         if ($this->swap['post'] < 1 || (int) get_the_ID() !== $this->swap['post']) {
@@ -250,6 +274,24 @@ class CroutonBridge
             'unknown' => $this->swap['unknown'],
             'root' => $this->swap['query_root'],
         ];
+    }
+
+    /**
+     * Block themes (template-canvas.php) render the whole template, the_content included, before wp_head, so
+     * before crouton's scan on wp_enqueue_scripts. With no scan yet, compute the swap crouton's scan will make,
+     * from the same text: the saved content of the queried post. Crouton's scan later calls swapTag(), which
+     * computes the same swap again (the list is cached) and builds the config for the markup printed here.
+     */
+    private function swapBeforeScan(): void
+    {
+        if ($this->scanned || did_action('wp_enqueue_scripts') || !is_singular()) {
+            return;
+        }
+        $post = get_post();
+        if (!$post instanceof \WP_Post || $post->ID !== get_queried_object_id()) {
+            return;
+        }
+        $this->computeSwap($post->post_content);
     }
 
     /**

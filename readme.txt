@@ -80,9 +80,9 @@ The crouton page works only inside page or post content. If your page builder do
 
 == Compact template ==
 
-Under Meeting Lists, New Meetings, Compact template, you can change the HTML of each meeting in the compact list. Leave it blank for the built-in layout. Write a token in double braces, for example:
+Under Meeting Lists, New Meetings, Compact template, you can change the HTML of each meeting in the compact list. Leave it blank for the built-in layout. Each meeting is already wrapped in its own `<li class="new-meetings-item">`, so don't start the template with `<li>`. Write a token in double braces, for example:
 
-`<li>{{meeting_name}}: {{weekday}} {{start_time}} in {{location_municipality}} {{new_since_text}}</li>`
+`<strong>{{meeting_name}}</strong>: {{weekday}} {{start_time}} in {{location_municipality}} {{new_since_text}}`
 
 Tokens:
 

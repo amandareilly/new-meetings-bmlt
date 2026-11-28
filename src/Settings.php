@@ -55,6 +55,24 @@ class Settings
         add_action('admin_post_' . self::REFRESH_ACTION, [$this, 'handleRefresh']);
         add_action('update_option_' . Options::OPTION, [$this, 'onOptionsUpdated'], 10, 2);
         add_filter('option_page_capability_' . self::GROUP, [$this, 'capability']);
+        add_filter('removable_query_args', [$this, 'removableQueryArgs']);
+    }
+
+    /**
+     * removable_query_args: WordPress takes these out of the address bar once the page has loaded
+     * (wp_admin_canonical_url), so reloading the page doesn't show the refresh notice again.
+     *
+     * @param mixed $args
+     *
+     * @return mixed
+     */
+    public function removableQueryArgs($args)
+    {
+        if (!is_array($args)) {
+            return $args;
+        }
+
+        return array_merge($args, ['nm_refresh', 'nm_found']);
     }
 
     public function registerSetting(): void
@@ -393,7 +411,9 @@ class Settings
      */
     private function refreshNotice(): ?array
     {
-        if (!isset($_GET['nm_refresh'])) {
+        // A settings save redirects back to the page it came from, query string included, plus settings-updated
+        // (options.php). After a Refresh now that is ?nm_refresh=..., which describes the refresh, not the save.
+        if (!isset($_GET['nm_refresh']) || isset($_GET['settings-updated'])) {
             return null;
         }
         $status = sanitize_key(wp_unslash($_GET['nm_refresh']));
