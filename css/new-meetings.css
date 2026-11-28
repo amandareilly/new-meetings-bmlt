@@ -63,7 +63,11 @@
 
 	position: fixed;
 	inset: 0;
-	z-index: 100000;
+	/*
+	 * The highest z-index there is. Sticky bars, cookie banners and chat buttons often use it too; the popup is
+	 * added at the end of <body>, so on a tie it still paints on top.
+	 */
+	z-index: 2147483647;
 	display: flex;
 	align-items: center;
 	justify-content: center;
