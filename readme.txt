@@ -149,7 +149,7 @@ This section describes how to install the plugin and get it working.
 == Screenshots ==
 
 1. The New Meetings settings page, with the status panel.
-2. The compact list in a sidebar widget.
+2. The compact list, the same layout a widget shows, on a page with its "See all new meetings" link.
 3. The full list on a page, in crouton's table.
 4. The empty state: the notice above crouton's meeting finder.
 
