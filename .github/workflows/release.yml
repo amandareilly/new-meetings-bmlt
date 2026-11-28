@@ -7,8 +7,6 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-22.04
-    env:
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     steps:
       - name: Check out code 🛒
         uses: actions/checkout@v7
@@ -25,13 +23,6 @@ jobs:
       - name: PHPCS and core purity checker 🧹
         id: php-codesniffer
         run: make lint
-
-      - uses: act10ns/slack@v2
-        with:
-          status: ${{ job.status }}
-          steps: ${{ toJson(steps) }}
-          channel: '#new-meetings-bmlt'
-        if: failure() && env.SLACK_WEBHOOK_URL != ''
 
   test:
     runs-on: ubuntu-22.04
@@ -168,8 +159,11 @@ jobs:
           DB_PASS: root
           DB_NAME: wordpress_test
 
-  # The package is always built. The GitHub release and wordpress.org steps run only when the
-  # repository variable DEPLOY_ENABLED is 'true', so a repo without secrets stays green.
+  # Every tag builds the zip and creates a GitHub release (a prerelease when the tag contains
+  # "beta"), using the built-in GITHUB_TOKEN. Tags must equal the plugin version with no "v"
+  # (1.0.0, 1.0.0-beta1): deploy-wordpress.sh refuses a tag that differs from Version:.
+  # The wordpress.org step runs only for non-beta tags, and only once the WORDPRESS_PASSWORD
+  # secret exists, so a repo without secrets stays green.
   package:
     runs-on: ubuntu-22.04
     env:
@@ -178,7 +172,7 @@ jobs:
       GITHUB_RELEASE_FILENAME: "new-meetings-bmlt.zip"
       PLUGIN: "new-meetings-bmlt"
       MAINFILE: "new-meetings-bmlt.php"
-      DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+      HAS_WPORG_SECRETS: ${{ secrets.WORDPRESS_PASSWORD != '' }}
     needs: [ lint, test, min ]
     permissions:
       contents: write
@@ -200,7 +194,7 @@ jobs:
           echo "ARTIFACT_NAME=${ZIP_FILENAME}" >> $GITHUB_ENV
 
       - name: Generate Release Notes 📝
-        if: github.ref_type == 'tag' && env.DEPLOY_ENABLED == 'true'
+        if: github.ref_type == 'tag'
         run: |
           curl -LO https://raw.githubusercontent.com/bmlt-enabled/release-notes-tool/master/gh-release-notes.sh
           chmod +x gh-release-notes.sh
@@ -210,14 +204,18 @@ jobs:
 
       - name: Create Release 🎉
         uses: ncipollo/release-action@v1.21.0
-        if: github.ref_type == 'tag' && env.DEPLOY_ENABLED == 'true'
+        if: github.ref_type == 'tag'
         with:
           artifacts: ${{ env.ARTIFACT_PATH }}
           bodyFile: "changelog.txt"
           prerelease: ${{ env.RELEASE_TYPE }}
 
+      - name: Skip wordpress.org (no WORDPRESS_PASSWORD secret yet) ⏭
+        if: "!contains(github.ref, 'beta') && env.HAS_WPORG_SECRETS != 'true'"
+        run: echo "::notice::WORDPRESS_PASSWORD is not set, so this tag was not deployed to wordpress.org."
+
       - name: Wordpress Release ⛴
-        if: "!contains(github.ref, 'beta') && env.DEPLOY_ENABLED == 'true'"
+        if: "!contains(github.ref, 'beta') && env.HAS_WPORG_SECRETS == 'true'"
         id: wordpress-stable-release
         env:
           WORDPRESS_USERNAME : ${{ secrets.WORDPRESS_USERNAME }}
