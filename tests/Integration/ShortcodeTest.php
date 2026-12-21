@@ -294,6 +294,12 @@ class ShortcodeTest extends WP_UnitTestCase
 
         $this->options(['empty_text' => 'Nothing new here']);
         $this->assertStringContainsString('Nothing new here', $this->render('', $empty()));
+
+        // {days} in a custom text becomes the day count, from the setting or the shortcode.
+        $this->options(['empty_text' => 'None in the last {days} days', 'days' => 60]);
+        $this->assertStringContainsString('None in the last 60 days', $this->render('', $empty()));
+        $this->assertStringContainsString('None in the last 14 days', $this->render('days="14"', $empty()));
+        $this->assertStringContainsString('Only 7 days: 7', $this->render('days="7" empty_text="Only {days} days: {days}"', $empty()));
         $this->assertStringContainsString('Quiet month', $this->render('empty_text="Quiet month"', $empty()));
         $this->assertStringNotContainsString('<b>', $this->render('empty_text="&lt;b&gt;x"', $empty()));
     }

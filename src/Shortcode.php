@@ -132,13 +132,14 @@ class Shortcode
 
     /**
      * The empty text: the attribute or setting, else "No new meetings in the last N days".
+     * In a custom text, {days} becomes the number of days, so the text follows the days setting.
      */
     public static function emptyTextFor(Atts $a): string
     {
-        if ($a->emptyText() !== '') {
-            return $a->emptyText();
-        }
         $days = $a->query()->days();
+        if ($a->emptyText() !== '') {
+            return str_replace('{days}', number_format_i18n($days), $a->emptyText());
+        }
 
         return sprintf(
             /* translators: %d: number of days */

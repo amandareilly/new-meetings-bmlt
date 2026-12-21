@@ -109,7 +109,7 @@ $status = $view['status'];
                 <th scope="row"><label for="new_meetings_empty_text"><?php esc_html_e('Empty text', 'new-meetings-bmlt'); ?></label></th>
                 <td>
                     <input type="text" class="large-text" id="new_meetings_empty_text" name="<?php echo esc_attr($name); ?>[empty_text]" value="<?php echo esc_attr($o['empty_text']); ?>">
-                    <p class="description"><?php esc_html_e('Shown when there are no new meetings. Blank: "No new meetings in the last N days".', 'new-meetings-bmlt'); ?></p>
+                    <p class="description"><?php esc_html_e('Shown when there are no new meetings. Write {days} for the number of days, for example "No new meetings in the last {days} days". Blank: "No new meetings in the last N days".', 'new-meetings-bmlt'); ?></p>
                 </td>
             </tr>
             <tr>
