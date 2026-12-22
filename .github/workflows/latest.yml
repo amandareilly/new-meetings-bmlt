@@ -159,8 +159,10 @@ jobs:
           DB_PASS: root
           DB_NAME: wordpress_test
 
-  # Builds the plugin zip for every push to main and attaches it to the run as a
-  # downloadable artifact (Actions run page, Artifacts). No secrets needed.
+  # Builds the plugin for every push to main and attaches it to the run (Actions run page, Artifacts).
+  # GitHub always zips an artifact when it is downloaded, so this uploads the unpacked new-meetings-bmlt/
+  # folder, not a zip: the download is then an ordinary plugin zip with the folder at its top, which
+  # Plugins > Add New > Upload Plugin installs as it is. No secrets needed.
   package:
     runs-on: ubuntu-22.04
     env:
@@ -172,13 +174,21 @@ jobs:
 
       - name: Build package 🔧
         run: |
-          export ZIP_FILENAME=${PLUGIN}-build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}.zip
-          echo "ZIP_FILENAME=${ZIP_FILENAME}" >> $GITHUB_ENV
-          make build
+          export ARTIFACT_NAME=${PLUGIN}-build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}
+          echo "ARTIFACT_NAME=${ARTIFACT_NAME}" >> $GITHUB_ENV
+          ZIP_FILENAME=${PLUGIN}.zip make build
+          rm -rf dist/artifact && mkdir -p dist/artifact
+          unzip -q build/${PLUGIN}.zip -d dist/artifact
+          echo ${GITHUB_SHA} > dist/artifact/${PLUGIN}/build.txt
+          # Exactly one top-level folder, the plugin's.
+          test "$(ls -A dist/artifact)" = "${PLUGIN}"
+          test -f dist/artifact/${PLUGIN}/${PLUGIN}.php
 
-      - name: Upload build zip 📦
+      # path is the parent folder, so new-meetings-bmlt/ stays the top level inside the download.
+      - name: Upload installable plugin 📦
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ZIP_FILENAME }}
-          path: build/${{ env.ZIP_FILENAME }}
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist/artifact
+          if-no-files-found: error
           retention-days: 30

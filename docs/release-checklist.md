@@ -156,7 +156,7 @@ Workflows:
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `pull-request` | pull request to `main` | lint, fixtures, test on PHP 8.3/8.4/8.5, `test (PHP 8.0, WP 6.5)` |
-| `latest` | push to `main` | lint, the same tests, `package` (uploads the build zip as a run artifact, kept 30 days) |
+| `latest` | push to `main` | lint, the same tests, `package` (an installable plugin zip on the run page, under Artifacts, kept 30 days: upload it as it is in Plugins, Add New, Upload Plugin; downloading needs a GitHub login) |
 | `release` | any tag | lint, the same tests, `package` (GitHub release; wordpress.org for non-beta tags once the secrets exist) |
 
 Change things through a pull request so CI runs first:
