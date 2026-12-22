@@ -58,8 +58,8 @@ Ex. [new_meetings services="12" display="full"]
 **show_area** Show the area (service body) name on each meeting. auto (default) shows it only when the list can include meetings of child bodies; 1 always shows it; 0 never does.
 Ex. [new_meetings services="12" show_area="1"]
 
-**empty_text** The text shown when there are no new meetings. Default: "No new meetings in the last N days" (or the Settings value).
-Ex. [new_meetings services="12" empty_text="Nothing new this month."]
+**empty_text** The text shown when there are no new meetings. Default: "No new meetings in the last N days" (or the Settings value). {days} in the text becomes the number of days.
+Ex. [new_meetings services="12" empty_text="No meetings have started in the last {days} days."]
 
 **more_link** The address the "See all new meetings" link points to. Default: the New meetings page chosen in Settings. Without either, the link is not shown. Only http(s) and site-relative addresses are accepted.
 Ex. [new_meetings services="12" more_link="/new-meetings/"]
@@ -183,5 +183,5 @@ Select2 4.0.13 (https://select2.org/), MIT License, Copyright (c) 2012-2017 Kevi
 * The new_meetings shortcode lists meetings first published in the last N days, from the public BMLT Semantic API.
 * Compact list for widgets with a "See all" link, and a full list that uses crouton's table when crouton is active.
 * Settings page with a service body picker, a status panel and a Refresh now button.
-* Custom compact template, custom CSS, badge text and empty text.
+* Custom compact template, custom CSS, badge text and empty text ({days} in the empty text becomes the number of days).
 * Optional meeting popup: clicking a meeting in the list shows its time, address, directions and online link, with or without crouton.
