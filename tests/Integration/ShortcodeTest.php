@@ -352,7 +352,7 @@ class ShortcodeTest extends WP_UnitTestCase
         $html = $this->render('limit="1"');
 
         $this->assertStringContainsString('<a href="meetings/21480">a</a>', $html);
-        $this->assertMatchesRegularExpression('~<a href="/m/21480\?x=1&(?:#038|amp);y=2">b</a>~', $html);
+        $this->assertMatchesRegularExpression('~<a href="/m/21480\?x=1&(?:#0?38|amp);y=2">b</a>~', $html);
         $this->assertStringContainsString('<a href="#top">c</a>', $html);
         $this->assertStringContainsString('<img src="logo.png"', $html);
     }
@@ -659,7 +659,12 @@ class ShortcodeTest extends WP_UnitTestCase
         $this->options(['popup' => 1, 'compact_template' => '<a href="#" data-nm-meeting="{{id_bigint}}">{{meeting_name}}</a>']);
         $html = $this->render('services="1155" limit="1"');
 
-        $this->assertStringContainsString('<a href="#" data-nm-meeting="21480">Hang in There</a>', $html, 'kses keeps data- attributes');
+        // WordPress 7.2 changed the order in which kses writes attributes, so read them one by one.
+        $this->assertStringContainsString('>Hang in There</a>', $html);
+        $link = new \WP_HTML_Tag_Processor($html);
+        $this->assertTrue($link->next_tag('a'));
+        $this->assertSame('#', $link->get_attribute('href'));
+        $this->assertSame('21480', $link->get_attribute('data-nm-meeting'), 'kses keeps data- attributes');
         $this->assertArrayHasKey('21480', $this->popupData($html));
     }
 
