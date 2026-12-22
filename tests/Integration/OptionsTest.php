@@ -158,7 +158,11 @@ class OptionsTest extends WP_UnitTestCase
     public function test_template_kses(): void
     {
         $o = Options::sanitize(['compact_template' => '<li><a href="{{details_url}}">{{meeting_name}}</a><script>x()</script></li>']);
-        $this->assertSame('<li><a href="{{details_url}}">{{meeting_name}}</a>x()</li>', $o['compact_template']);
+        // Before WordPress 7.2, kses drops the script tags but keeps the code between them as plain text.
+        $this->assertContains($o['compact_template'], [
+            '<li><a href="{{details_url}}">{{meeting_name}}</a></li>',
+            '<li><a href="{{details_url}}">{{meeting_name}}</a>x()</li>',
+        ]);
     }
 
     public function test_sanitize_idempotent(): void
