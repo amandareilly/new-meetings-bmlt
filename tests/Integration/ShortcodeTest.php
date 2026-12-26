@@ -7,7 +7,9 @@
  */
 
 use NewMeetings\Contracts\ApiClient;
+use NewMeetings\Core\NewMeeting;
 use NewMeetings\Options;
+use NewMeetings\Render\CompactList;
 use NewMeetings\Tests\Fakes\FixedClock;
 use NewMeetings\Tests\Fakes\FixtureApiClient;
 use NewMeetings\Tests\Fakes\Fixtures;
@@ -556,6 +558,79 @@ class ShortcodeTest extends WP_UnitTestCase
         $this->assertIsArray($data);
 
         return $data;
+    }
+
+    /**
+     * Fixture meetings 21480 and 21479 (published three minutes apart) as one meeting on two days.
+     *
+     * @param array<string, string> $second Extra fields of 21479.
+     */
+    private function sameMeeting(array $second = []): ApiClient
+    {
+        return $this->editingRows(static function (array $rows) use ($second): array {
+            foreach ($rows as &$row) {
+                if (in_array((int) $row['id_bigint'], [21480, 21479], true)) {
+                    $same = [
+                        'meeting_name' => 'Sunset Group', 'start_time' => '17:00:00', 'duration_time' => '01:00:00', 'venue_type' => '1',
+                        'service_body_bigint' => '1165', 'location_street' => '100 Example St', 'location_municipality' => 'Example City',
+                        'virtual_meeting_link' => '', 'phone_meeting_number' => '', 'comments' => '', 'location_info' => '',
+                    ];
+                    $row = (int) $row['id_bigint'] === 21480
+                        ? ['weekday_tinyint' => '2'] + $same + $row
+                        : $second + ['weekday_tinyint' => '4'] + $same + $row;
+                }
+            }
+
+            return $rows;
+        });
+    }
+
+    public function test_repeats_show_once(): void
+    {
+        $html = $this->render('services="1155" popup="1"', $this->sameMeeting(['comments' => 'Speaker meeting']));
+        $items = $this->items($html);
+        $this->assertCount(2, $items);
+        $this->assertStringContainsString('Monday, Wednesday 5:00 pm Example City', $items[0]);
+        $data = $this->popupData($html);
+        $this->assertSame([21480, 21430], array_keys($data));
+        $this->assertSame('Monday, Wednesday 5:00 pm – 6:00 pm', $data['21480']['when']);
+        $this->assertSame('Wednesday: Speaker meeting', $data['21480']['comments']);
+    }
+
+    public function test_repeats_count_once_for_the_limit_and_can_be_turned_off(): void
+    {
+        $this->assertStringContainsString('The Chatterbox', implode('|', $this->items($this->render('services="1155" limit="2"', $this->sameMeeting()))));
+        $this->assertCount(3, $this->items($this->render('services="1155" combine="0"', $this->sameMeeting())));
+        $this->options(['combine' => 0]);
+        $this->assertCount(3, $this->items($this->render('services="1155"', $this->sameMeeting())));
+    }
+
+    /**
+     * @dataProvider dayTexts
+     *
+     * @param int[] $days BMLT weekdays, 1 = Sunday.
+     */
+    public function test_day_texts(string $expected, array $days, int $startOfWeek = 0): void
+    {
+        update_option('start_of_week', $startOfWeek);
+        $members = array_map(static fn (int $d): NewMeeting => new NewMeeting($d, 1796600000, ['weekday_tinyint' => (string) $d]), $days);
+        $this->assertSame($expected, (new CompactList())->tokens($members[0]->withMembers($members), [])['weekday']);
+    }
+
+    /**
+     * @return array<int, array<int, mixed>>
+     */
+    public static function dayTexts(): array
+    {
+        return [
+            ['Thursday', [5]],
+            ['Daily', [7, 6, 5, 4, 3, 2, 1]],
+            ['Monday to Friday', [6, 5, 4, 3, 2]],
+            ['Friday to Monday', [1, 2, 6, 7]],
+            ['Saturday, Sunday', [1, 7], 1],
+            ['Sunday, Saturday', [1, 7]],
+            ['Monday, Wednesday, Friday', [6, 2, 4]],
+        ];
     }
 
     public function test_popup_off_by_default(): void

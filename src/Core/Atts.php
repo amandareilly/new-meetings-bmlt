@@ -21,6 +21,7 @@ namespace NewMeetings\Core;
  *  more_link     overrides the New meetings page link
  *  badge_text    at most 30 characters
  *  popup         1 or 0: clicking a meeting opens the details popup
+ *  combine       1 or 0: show one meeting entered once per day as one item (Repeats)
  *
  * Every other attribute is kept in passthrough() for the crouton page (M7).
  */
@@ -49,6 +50,7 @@ class Atts
     public const CONTROLLED = [
         'root_server', 'services', 'recursive', 'days', 'dormancy', 'limit', 'display', 'show_area',
         'empty_text', 'more_link', 'badge_text', 'custom_query', 'popup',
+        'combine',
     ];
 
     private function __construct(
@@ -60,7 +62,8 @@ class Atts
         private string $moreLink,
         private string $badgeText,
         private array $passthrough,
-        private bool $popup = false
+        private bool $popup = false,
+        private bool $combine = true
     ) {
     }
 
@@ -113,7 +116,8 @@ class Atts
             self::link($atts['more_link'] ?? null),
             $badge === '' ? self::DEFAULT_BADGE : $badge,
             self::passthroughFrom($atts),
-            self::flag($atts['popup'] ?? null) ?? self::flag($options['popup'] ?? null) ?? false
+            self::flag($atts['popup'] ?? null) ?? self::flag($options['popup'] ?? null) ?? false,
+            self::flag($atts['combine'] ?? null) ?? self::flag($options['combine'] ?? null) ?? true
         );
     }
 
@@ -123,6 +127,14 @@ class Atts
     public function popup(): bool
     {
         return $this->popup;
+    }
+
+    /**
+     * Whether the same meeting on different days shows as one item.
+     */
+    public function combine(): bool
+    {
+        return $this->combine;
     }
 
     public function query(): Query

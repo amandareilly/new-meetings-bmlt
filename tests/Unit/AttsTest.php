@@ -167,6 +167,15 @@ class AttsTest extends TestCase
         $this->assertSame('1', $this->parse([], ['show_area' => '1'])->showAreaMode());
     }
 
+    public function test_combine_attr(): void
+    {
+        $this->assertTrue($this->parse([])->combine(), 'on by default');
+        $this->assertFalse($this->parse([], ['combine' => 0])->combine(), 'the option');
+        $this->assertTrue($this->parse(['combine' => '1'], ['combine' => 0])->combine(), 'the attribute wins');
+        $this->assertFalse($this->parse(['combine' => '0'])->combine());
+        $this->assertArrayNotHasKey('combine', $this->parse(['combine' => '1'])->passthrough());
+    }
+
     public function test_popup_attr(): void
     {
         $this->assertFalse($this->parse([])->popup(), 'off by default');
