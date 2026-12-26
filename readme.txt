@@ -70,6 +70,9 @@ Ex. [new_meetings services="12" badge_text="Just added"]
 **popup** Clicking a meeting in the list opens a popup with its details instead of following its link. Use 1 or 0. Default: 0 (off, or the Settings value). See Meeting popup below.
 Ex. [new_meetings services="12" popup="1"]
 
+**combine** Show the same meeting on different days as one meeting. Use 1 or 0. Default: 1 (on, or the Settings value). See Repeated meetings below.
+Ex. [new_meetings services="12" combine="0"]
+
 **Crouton attributes** With display="full" and crouton active, any other attribute is passed on to crouton, for example view_by, has_areas, or show_map. The attributes root_server, services, custom_query and anything starting with service_body are set by this plugin and cannot be overridden.
 Ex. [new_meetings services="12" display="full" view_by="city" has_areas="1"]
 
@@ -80,6 +83,12 @@ The full list uses the crouton plugin (https://wordpress.org/plugins/crouton/) w
 Put the shortcode in the post content of a page: the page then shows crouton's table with exactly the new meetings. Clicking a meeting opens crouton's meeting details, always for the meeting that was clicked. When there are no new meetings, the empty text is shown above crouton's regular meeting finder, for the service bodies the root server has (or, if it has none of them, for the service bodies in crouton's own settings). Widgets use the compact list; their meeting links open the meeting's details on the page set as crouton's meeting details page, or else on the New meetings page you chose in the settings (a link is added with ?meeting-id=). Without crouton, the compact list has no meeting links.
 
 The crouton page works only inside page or post content. If your page builder does not run the normal content filter, or a crouton shortcode comes before ours on the page, you get the built-in list instead. Nothing breaks.
+
+== Repeated meetings ==
+
+Some service bodies enter a daily meeting seven times, once for each day. The list shows such a meeting once, with "Daily", "Monday to Friday" or the names of its days. Meetings are combined when the service body, name, start time, length, venue type, place, online link and phone number are the same, and they were first published within a week of each other. Capital letters and extra spaces don't matter. Comments and location notes that differ show in the popup with their day. Formats may also differ. The limit counts a combined meeting as one. Crouton's own table (display="full" with crouton active) still shows one row for each day.
+
+To show every entry, turn off Repeated meetings under Meeting Lists, New Meetings, or use combine="0".
 
 == Meeting popup ==
 
@@ -100,7 +109,7 @@ Under Meeting Lists, New Meetings, Compact template, you can change the HTML of 
 Tokens:
 
 * {{meeting_name}} the meeting name
-* {{weekday}} the weekday name
+* {{weekday}} the weekday name, or the days of a combined meeting, such as "Daily"
 * {{start_time}} the start time, in your site's time format
 * {{location_municipality}} the city
 * {{place}} the city, or "Virtual" for a virtual meeting
@@ -185,3 +194,4 @@ Select2 4.0.13 (https://select2.org/), MIT License, Copyright (c) 2012-2017 Kevi
 * Settings page with a service body picker, a status panel and a Refresh now button.
 * Custom compact template, custom CSS, badge text and empty text ({days} in the empty text becomes the number of days).
 * Optional meeting popup: clicking a meeting in the list shows its time, address, directions and online link, with or without crouton.
+* One meeting entered once for each day shows as one meeting, with "Daily" or its days.

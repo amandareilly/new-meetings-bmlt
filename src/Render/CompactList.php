@@ -112,12 +112,12 @@ class CompactList
             'area' => self::text($row['service_body_name'] ?? ''),
             'place' => $virtualOnly ? '' : $t('location_text'),
             'address' => $address,
-            'info' => $virtualOnly ? '' : $t('location_info'),
+            'info' => $virtualOnly ? '' : $this->note($meeting, 'location_info'),
             'directions' => $virtualOnly ? '' : self::directions($row['latitude'] ?? '', $row['longitude'] ?? ''),
             'virtual' => self::httpUrl($t('virtual_meeting_link')),
             'virtual_info' => $t('virtual_meeting_additional_info'),
             'phone' => $t('phone_meeting_number'),
-            'comments' => $t('comments'),
+            'comments' => $this->note($meeting, 'comments'),
             'details' => $tokens['details_url'],
         ];
 
@@ -197,7 +197,8 @@ class CompactList
     /**
      * The computed values of one meeting, as plain text (nothing is escaped here), usable as template fields:
      *
-     *  weekday         the weekday name (weekday_tinyint 1 = Sunday), in the site language
+     *  weekday         the weekday name (weekday_tinyint 1 = Sunday), in the site language; for a combined
+     *                  meeting "Daily", "Monday to Friday" or "Monday, Wednesday"
      *  start_time      the start time in the site's time format; the time is not converted
      *  new_since       the first-publish date, "Oct 14", in the site time zone
      *  new_since_text  "New since Oct 14" (the badge text before "since")
@@ -230,7 +231,7 @@ class CompactList
         );
 
         return [
-            'weekday' => $this->weekday($row['weekday_tinyint'] ?? 0),
+            'weekday' => $this->days($meeting),
             'start_time' => $this->startTime($row['start_time'] ?? '', (string) ($ctx['time_format'] ?? 'g:i a')),
             'new_since' => (string) $since,
             /* translators: 1: the badge text, for example "New"; 2: a date, for example "Oct 14" */
@@ -252,6 +253,60 @@ class CompactList
         include dirname(__DIR__, 2) . '/templates/compact-item.php';
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * The days of a meeting, from the site's first day of the week: "Daily", a run of three or more days as
+     * "Monday to Friday", else the names.
+     */
+    private function days(NewMeeting $meeting): string
+    {
+        $on = [];
+        foreach ($meeting->members() as $m) {
+            $on[(int) ($m->row()['weekday_tinyint'] ?? 0)] = true;
+        }
+        if (count($on) === 1) {
+            return $this->weekday(array_key_first($on));
+        }
+        if (count($on) === 7) {
+            return __('Daily', 'new-meetings-bmlt');
+        }
+        $first = (int) get_option('start_of_week', 0);
+        $week = array_map(static fn (int $i): int => ($first + $i) % 7 + 1, range(0, 6));
+        // A run can cross the end of the week (Friday to Monday): start where the day before has no meeting.
+        foreach ($week as $i => $day) {
+            $turned = array_merge(array_slice($week, $i), array_slice($week, 0, $i));
+            if (count($on) > 2 && array_filter(array_slice($turned, 0, count($on)), static fn (int $d): bool => !isset($on[$d])) === []) {
+                /* translators: 1: first day, 2: last day, for example "Monday" and "Friday" */
+                return sprintf(__('%1$s to %2$s', 'new-meetings-bmlt'), $this->weekday($day), $this->weekday($turned[count($on) - 1]));
+            }
+        }
+
+        return implode(', ', array_map([$this, 'weekday'], array_filter($week, static fn (int $d): bool => isset($on[$d]))));
+    }
+
+    /**
+     * A note field of a meeting (runs of spaces collapse to one; line breaks stay). In a combined meeting whose
+     * days don't all have the same note, each note is on its own line after its day: "Friday: speaker meeting".
+     */
+    private function note(NewMeeting $meeting, string $key): string
+    {
+        $notes = [];
+        foreach ($meeting->members() as $m) {
+            $row = $m->row();
+            $notes[(int) ($row['weekday_tinyint'] ?? 0)] = trim((string) preg_replace('/[^\S\n]+/u', ' ', self::text($row[$key] ?? '')));
+        }
+        if (count(array_unique($notes)) === 1) {
+            return (string) reset($notes);
+        }
+        ksort($notes);
+        $lines = [];
+        foreach (array_filter($notes, static fn (string $n): bool => $n !== '') as $day => $note) {
+            /* translators: 1: weekday, 2: a note about the meeting on that day */
+            $lines[] = sprintf(__('%1$s: %2$s', 'new-meetings-bmlt'), $this->weekday($day), $note);
+        }
+
+        return implode("\n", $lines);
     }
 
     /**

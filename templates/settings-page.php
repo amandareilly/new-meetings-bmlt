@@ -123,6 +123,14 @@ $status = $view['status'];
                 </td>
             </tr>
             <tr>
+                <th scope="row"><?php esc_html_e('Repeated meetings', 'new-meetings-bmlt'); ?></th>
+                <td>
+                    <input type="hidden" name="<?php echo esc_attr($name); ?>[combine]" value="0">
+                    <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[combine]" value="1"<?php checked((int) $o['combine'], 1); ?>> <?php esc_html_e('Show the same meeting on different days as one meeting', 'new-meetings-bmlt'); ?></label>
+                    <p class="description"><?php esc_html_e('For a daily meeting that was entered seven times: the list shows it once, with "Daily" or its days. The name, time, length, place and online link must be the same. The combine shortcode attribute overrides this.', 'new-meetings-bmlt'); ?></p>
+                </td>
+            </tr>
+            <tr>
                 <th scope="row"><?php esc_html_e('Meeting popup', 'new-meetings-bmlt'); ?></th>
                 <td>
                     <input type="hidden" name="<?php echo esc_attr($name); ?>[popup]" value="0">

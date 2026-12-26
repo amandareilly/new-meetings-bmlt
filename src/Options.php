@@ -51,6 +51,8 @@ class Options
             'custom_css' => '',
             // Clicking a meeting in the compact list opens a popup with its details (off: the name is a link).
             'popup' => 0,
+            // The same meeting entered once per day shows as one item (Core\Repeats).
+            'combine' => 1,
             // Reserved for the post-v1 crouton badge; not shown in v1.
             'crouton_integration' => 0,
             // Part of every list transient key; Refresh now bumps it (Delta N14).
@@ -144,6 +146,7 @@ class Options
         $out['compact_template'] = wp_kses_post(self::str($has('compact_template') ? $in['compact_template'] : $base['compact_template']));
         $out['custom_css'] = $has('custom_css') ? self::css($in['custom_css'], (string) $base['custom_css'], $report) : self::css($base['custom_css'], '', false);
         $out['popup'] = self::flag($has('popup') ? $in['popup'] : $base['popup']);
+        $out['combine'] = self::flag($has('combine') ? $in['combine'] : $base['combine']);
         $out['crouton_integration'] = self::flag($has('crouton_integration') ? $in['crouton_integration'] : $base['crouton_integration']);
         // Never lowered by a form post (the form doesn't send it); Refresh now raises it.
         $out['cache_generation'] = max(1, self::positive($base['cache_generation']), $has('cache_generation') ? self::positive($in['cache_generation']) : 0);

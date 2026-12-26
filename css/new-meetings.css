@@ -206,6 +206,10 @@
 	font-weight: 600;
 }
 
+.nm-popup .nm-popup-info {
+	white-space: pre-line;
+}
+
 .nm-popup .nm-popup-info,
 .nm-popup .nm-popup-phone {
 	margin-top: 0.25rem;

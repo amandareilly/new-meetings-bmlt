@@ -5,9 +5,14 @@ namespace NewMeetings\Core;
 /**
  * One confirmed new meeting: its ID, first-publish time, display row (from GetSearchResults, never from a
  * change snapshot) and whether the date is a truncated-history estimate.
+ *
+ * After Repeats::combine() it can stand for the same meeting on several days: see members().
  */
 class NewMeeting
 {
+    /** @var self[] */
+    private array $members = [];
+
     /**
      * @param array<string, mixed> $row
      */
@@ -37,6 +42,29 @@ class NewMeeting
     public function row(): array
     {
         return $this->row;
+    }
+
+    /**
+     * This meeting for a whole group (Repeats::combine()). Members are never stored: toArray() leaves them out.
+     *
+     * @param self[] $members
+     */
+    public function withMembers(array $members): self
+    {
+        $copy = clone $this;
+        $copy->members = $members;
+
+        return $copy;
+    }
+
+    /**
+     * The meetings this one stands for: itself, or the whole group.
+     *
+     * @return self[]
+     */
+    public function members(): array
+    {
+        return $this->members === [] ? [$this] : $this->members;
     }
 
     public function viaTruncation(): bool

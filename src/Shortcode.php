@@ -5,6 +5,7 @@ namespace NewMeetings;
 use NewMeetings\Core\Atts;
 use NewMeetings\Core\ListResult;
 use NewMeetings\Core\NewMeeting;
+use NewMeetings\Core\Repeats;
 use NewMeetings\Render\CompactList;
 use NewMeetings\Wp\Services;
 
@@ -64,7 +65,7 @@ class Shortcode
             return $this->empty($a, $hint) . $note;
         }
 
-        $meetings = $result->meetings();
+        $meetings = $a->combine() ? Repeats::combine($result->meetings()) : $result->meetings();
         $shown = !$a->isFull() && $a->limit() > 0 ? array_slice($meetings, 0, $a->limit()) : $meetings;
         $pageUrl = $this->pageUrl((int) $options['page_id']);
 
